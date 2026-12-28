@@ -1,18 +1,20 @@
 //! Entrada pelo navegador: o app mostra um código e a pessoa confirma no GitHub.
 //! Documentação: https://docs.github.com/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps
 
-use crate::github;
-use serde_json::Value;
+use crate::github::{self, Access};
+use serde_json::{json, Value};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 use tauri::State;
 
 /// Client ID do OAuth App do Commitly. É público, não é segredo.
 /// Vazio: o app oferece só a entrada com chave.
-const CLIENT_ID: &str = "";
+const CLIENT_ID: &str = "Ov23lirm5jcga1gehtlG";
 /// Só leitura dos dados do perfil.
 const SCOPE: &str = "read:user";
 const LOGIN_PAGE: &str = "https://github.com/login/device";
+const CODE_URL: &str = "https://github.com/login/device/code";
+const TOKEN_URL: &str = "https://github.com/login/oauth/access_token";
 
 #[derive(Clone)]
 struct Pending {
@@ -27,14 +29,21 @@ pub struct Login(Mutex<Option<Pending>>);
 
 #[derive(Debug, PartialEq)]
 enum Poll {
-    Token(String),
+    Done(Access),
     Wait(u64),
     Failed(&'static str),
 }
 
+fn read_access(body: &Value) -> Option<Access> {
+    Some(Access {
+        token: body["access_token"].as_str()?.into(),
+        refresh: body["refresh_token"].as_str().map(Into::into),
+    })
+}
+
 fn read_poll(body: &Value, interval: u64) -> Poll {
-    if let Some(token) = body["access_token"].as_str() {
-        return Poll::Token(token.into());
+    if let Some(access) = read_access(body) {
+        return Poll::Done(access);
     }
     match body["error"].as_str() {
         Some("authorization_pending") => Poll::Wait(interval),
@@ -56,6 +65,16 @@ async fn post(url: &str, form: Value) -> Result<Value, String> {
     res.json().await.map_err(|_| "other".into())
 }
 
+/// O acesso dura 8 horas. Quem entrou pelo código renova sem segredo do app.
+pub async fn renew(refresh: &str) -> Result<Access, String> {
+    let body = post(
+        TOKEN_URL,
+        json!({ "client_id": CLIENT_ID, "grant_type": "refresh_token", "refresh_token": refresh }),
+    )
+    .await?;
+    read_access(&body).ok_or_else(|| "unauthorized".into())
+}
+
 #[tauri::command]
 pub fn login_available() -> bool {
     !CLIENT_ID.is_empty()
@@ -65,8 +84,8 @@ pub fn login_available() -> bool {
 #[tauri::command]
 pub async fn start_login(login: State<'_, Login>) -> Result<String, String> {
     let body = post(
-        "https://github.com/login/device/code",
-        serde_json::json!({ "client_id": CLIENT_ID, "scope": SCOPE }),
+        CODE_URL,
+        json!({ "client_id": CLIENT_ID, "scope": SCOPE }),
     )
     .await?;
     let (Some(device_code), Some(user_code)) = (body["device_code"].as_str(), body["user_code"].as_str()) else {
@@ -105,8 +124,8 @@ pub async fn finish_login(login: State<'_, Login>) -> Result<Value, String> {
             return Err("login_expired".into());
         }
         let answer = post(
-            "https://github.com/login/oauth/access_token",
-            serde_json::json!({
+            TOKEN_URL,
+            json!({
                 "client_id": CLIENT_ID,
                 "device_code": pending.device_code,
                 "grant_type": "urn:ietf:params:oauth:grant-type:device_code",
@@ -118,7 +137,7 @@ pub async fn finish_login(login: State<'_, Login>) -> Result<Value, String> {
         match read_poll(&body, interval) {
             Poll::Wait(next) => interval = next,
             Poll::Failed(code) => return Err(code.into()),
-            Poll::Token(token) => return github::save_and_fetch(&token).await,
+            Poll::Done(access) => return github::save_and_fetch(access).await,
         }
     }
 }
@@ -126,16 +145,26 @@ pub async fn finish_login(login: State<'_, Login>) -> Result<Value, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use serde_json::json;
 
     #[test]
     fn reads_every_answer() {
-        assert_eq!(read_poll(&json!({ "access_token": "gho_x" }), 5), Poll::Token("gho_x".into()));
+        let access = |refresh: Option<&str>| Poll::Done(Access { token: "gho_x".into(), refresh: refresh.map(Into::into) });
+        assert_eq!(read_poll(&json!({ "access_token": "gho_x" }), 5), access(None));
+        assert_eq!(read_poll(&json!({ "access_token": "gho_x", "refresh_token": "ghr_y" }), 5), access(Some("ghr_y")));
         assert_eq!(read_poll(&json!({ "error": "authorization_pending" }), 5), Poll::Wait(5));
         assert_eq!(read_poll(&json!({ "error": "slow_down", "interval": 12 }), 5), Poll::Wait(12));
         assert_eq!(read_poll(&json!({ "error": "slow_down" }), 5), Poll::Wait(10));
         assert_eq!(read_poll(&json!({ "error": "expired_token" }), 5), Poll::Failed("login_expired"));
         assert_eq!(read_poll(&json!({ "error": "access_denied" }), 5), Poll::Failed("login_denied"));
         assert_eq!(read_poll(&json!({ "error": "device_flow_disabled" }), 5), Poll::Failed("other"));
+    }
+
+    /// Fala com o GitHub de verdade, por isso só roda na montagem do instalador.
+    #[test]
+    #[ignore]
+    fn github_accepts_our_client_id() {
+        let request = post(CODE_URL, json!({ "client_id": CLIENT_ID, "scope": SCOPE }));
+        let body = tauri::async_runtime::block_on(request).unwrap();
+        assert!(body["user_code"].is_string(), "resposta: {}", body["error"]);
     }
 }

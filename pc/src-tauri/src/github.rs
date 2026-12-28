@@ -1,7 +1,9 @@
 //! Chave guardada no sistema e consulta ao GitHub. A chave nunca volta para a tela.
 //! Os erros são códigos que pc/ui/app.js traduz em mensagens.
 
-use serde_json::Value;
+use crate::login;
+use serde_json::{json, Value};
+use tauri::State;
 
 const QUERY: &str = "query { viewer { login name avatarUrl(size: 96) contributionsCollection { contributionCalendar { totalContributions weeks { contributionDays { date weekday contributionCount contributionLevel } } } } } }";
 
@@ -21,7 +23,7 @@ async fn query(token: &str) -> Result<Value, String> {
     let res = client()?
         .post("https://api.github.com/graphql")
         .bearer_auth(token)
-        .json(&serde_json::json!({ "query": QUERY }))
+        .json(&json!({ "query": QUERY }))
         .send()
         .await
         .map_err(|e| if e.is_builder() { "unauthorized" } else { "offline" })?;
@@ -32,24 +34,84 @@ async fn query(token: &str) -> Result<Value, String> {
     }
 }
 
+/// O que fica guardado no sistema. Uma chave colada não tem renovação.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Access {
+    pub token: String,
+    pub refresh: Option<String>,
+}
+
+impl Access {
+    fn to_secret(&self) -> String {
+        match &self.refresh {
+            None => self.token.clone(),
+            Some(refresh) => json!({ "token": self.token, "refresh": refresh }).to_string(),
+        }
+    }
+
+    fn from_secret(secret: &str) -> Self {
+        let saved: Value = serde_json::from_str(secret).unwrap_or_default();
+        match saved["token"].as_str() {
+            Some(token) => Self { token: token.into(), refresh: saved["refresh"].as_str().map(Into::into) },
+            None => Self { token: secret.into(), refresh: None },
+        }
+    }
+
+    fn save(&self) -> Result<(), String> {
+        entry()?.set_password(&self.to_secret()).map_err(|_| "storage".into())
+    }
+}
+
+/// Cada renovação só vale uma vez, então duas buscas não podem renovar juntas.
+#[derive(Default)]
+pub struct Fetching(tokio::sync::Mutex<()>);
+
 #[tauri::command]
-pub async fn fetch_contributions() -> Result<Value, String> {
-    let token = match entry()?.get_password() {
-        Ok(t) => t,
+pub async fn fetch_contributions(fetching: State<'_, Fetching>) -> Result<Value, String> {
+    let _one_at_a_time = fetching.0.lock().await;
+    let access = match entry()?.get_password() {
+        Ok(secret) => Access::from_secret(&secret),
         Err(keyring::Error::NoEntry) => return Err("no_token".into()),
         Err(_) => return Err("storage".into()),
     };
-    query(&token).await
+    match (query(&access.token).await, &access.refresh) {
+        (Err(e), Some(refresh)) if e == "unauthorized" => {
+            // Guarda antes de usar: a renovação antiga já deixou de valer.
+            let renewed = login::renew(refresh).await?;
+            renewed.save()?;
+            query(&renewed.token).await
+        }
+        (answer, _) => answer,
+    }
 }
 
-/// Só guarda a chave depois que o GitHub a aceita.
-pub async fn save_and_fetch(token: &str) -> Result<Value, String> {
-    let data = query(token).await?;
-    entry()?.set_password(token).map_err(|_| "storage")?;
+/// Só guarda o acesso depois que o GitHub o aceita.
+pub async fn save_and_fetch(access: Access) -> Result<Value, String> {
+    let data = query(&access.token).await?;
+    access.save()?;
     Ok(data)
 }
 
 #[tauri::command]
 pub async fn connect(token: String) -> Result<Value, String> {
-    save_and_fetch(&token).await
+    save_and_fetch(Access { token, refresh: None }).await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn secret_survives_the_round_trip() {
+        for refresh in [None, Some("ghr_y".to_string())] {
+            let access = Access { token: "gho_x".into(), refresh };
+            assert_eq!(Access::from_secret(&access.to_secret()), access);
+        }
+    }
+
+    #[test]
+    fn reads_keys_saved_by_older_versions() {
+        let access = Access::from_secret("github_pat_abc");
+        assert_eq!(access, Access { token: "github_pat_abc".into(), refresh: None });
+    }
 }

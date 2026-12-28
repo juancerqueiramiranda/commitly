@@ -39,7 +39,7 @@ jobs:
       - name: Testar o app
         run: |
           npm run sync
-          cargo test --locked --manifest-path pc/src-tauri/Cargo.toml
+          cargo test --locked --manifest-path pc/src-tauri/Cargo.toml -- --include-ignored
       - name: Gerar o instalador
         run: npm run build:pc
       - name: Preparar o arquivo

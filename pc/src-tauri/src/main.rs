@@ -180,6 +180,7 @@ fn main() {
         }))
         .plugin(tauri_plugin_autostart::Builder::new().build())
         .manage(Ui::default())
+        .manage(github::Fetching::default())
         .manage(login::Login::default())
         .on_window_event(|win, event| {
             // Clicou em outro programa: a tela de chave não segue presa por cima dele.

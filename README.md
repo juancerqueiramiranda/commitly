@@ -8,21 +8,22 @@ Suas contribuições do GitHub no topo da tela do Windows e em um widget do iPho
 
 Ainda não funciona no Mac.
 
-## 1. Criar a chave
-1. Abra https://github.com/settings/personal-access-tokens/new
-2. Dê um nome, escolha a validade e **não marque nenhuma permissão**.
-3. Gere e copie a chave (`github_pat_…`). Quando ela vencer, o widget pede outra.
-
 Contribuições em repositórios privados só entram se a opção de mostrá-las estiver ligada no seu perfil do GitHub.
 
-## 2. Windows
+## 1. Windows
 1. Baixe o [Commitly-Setup.exe](https://github.com/juancerqueiramiranda/commitly/releases/latest/download/Commitly-Setup.exe) e abra. Ele não tem assinatura digital, então o Windows pode avisar: **Mais informações > Executar assim mesmo**.
-2. Cole a chave no painel que se abre. Ele fecha sozinho depois de alguns segundos; passe o mouse na aba para abrir de novo.
+2. Passe o mouse na aba, no topo da tela, e clique em **Entrar com o GitHub**. O navegador abre: digite nele o código que aparece na aba. Se preferir, dá para usar uma chave.
 3. A seta no canto do painel esconde a aba. O ícone perto do relógio traz ela de volta e tem: iniciar com o Windows, atualizar, trocar conta e sair.
 
 Atualiza a cada 15 minutos e some quando há algo em tela cheia.
 
-## 3. iPhone
+## 2. iPhone
+Antes, crie uma chave:
+1. Abra https://github.com/settings/personal-access-tokens/new
+2. Dê um nome, escolha a validade e **não marque nenhuma permissão**.
+3. Gere e copie a chave (`github_pat_…`). Quando ela vencer, o widget pede outra.
+
+Depois, o widget:
 1. Instale o **Scriptable** (App Store, grátis).
 2. Crie um script novo, chame de `Commitly` e cole todo o conteúdo de [`iphone/Commitly.js`](https://github.com/juancerqueiramiranda/commitly/blob/main/iphone/Commitly.js) (o GitHub tem um botão de copiar no topo do arquivo).
 3. Toque em ▶ e cole a chave.
