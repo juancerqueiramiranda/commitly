@@ -58,14 +58,15 @@ i.l1 { background: var(--l1) !important; } i.l2 { background: var(--l2) !importa
 i.l3 { background: var(--l3) !important; } i.l4 { background: var(--l4) !important; }
 .grid i:hover { outline: 1px solid var(--text); }
 
-.facts { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+.facts { display: flex; justify-content: space-between; align-items: center; gap: 12px; white-space: nowrap; margin-top: 12px; }
 .legend { display: flex; align-items: center; gap: 3px; font-size: 11px; color: var(--dim); }
 .legend i { width: 9px; height: 9px; }
-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 11px; color: #c3d6ca; min-height: 18px; gap: 12px; }
-footer #status { flex: 1; }
-footer svg, .hide-tab svg { display: block; }
-.sizes { display: flex; align-items: center; gap: 2px; white-space: nowrap; }
-.sizes button { padding: 1px 6px; border-radius: 6px; }
+footer { display: flex; align-items: center; gap: 8px; margin-top: 7px; font-size: 11px; color: #c3d6ca; white-space: nowrap; }
+#status { font-size: 11px; color: #c3d6ca; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.actions { display: flex; gap: 12px; margin-left: auto; }
+/* Cada tamanho em sua caixa: um vale para a aba fechada, o outro para quando ela abre. */
+.sizes { display: flex; align-items: center; padding: 2px 3px 2px 8px; border: 1px solid #ffffff2e; border-radius: 9px; }
+.sizes button { padding: 1px 5px; border-radius: 6px; }
 .sizes button:first-of-type { margin-left: 4px; }
 .sizes [aria-pressed="true"] { background: #ffffff24; color: var(--text); opacity: 1; }
 footer button { opacity: .8; } footer button:hover { opacity: 1; }

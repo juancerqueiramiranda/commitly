@@ -24,31 +24,27 @@
       <div class="grid" id="grid"></div>
       <div class="facts">
         <span id="streak"></span>
+        <span id="status" role="status"></span>
         <span class="legend">Menos <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> Mais</span>
       </div>
       <footer>
-        <span id="status" role="status"></span>
-        <span class="sizes" role="group" aria-label="Tamanho da aba">Aba
+        <span class="sizes" role="group" aria-label="Tamanho da aba fechada">Aba fechada
           <button data-size="tab:line">Linha</button><button data-size="tab:small">Pequena</button><button data-size="tab:normal">Grande</button>
         </span>
-        <span class="sizes" role="group" aria-label="Tamanho do painel">Painel
+        <span class="sizes" role="group" aria-label="Tamanho com o mouse em cima">Com o mouse
           <button data-size="panel:small">Menor</button><button data-size="panel:normal">Normal</button>
         </span>
-        <button id="settings" title="Trocar conta" aria-label="Trocar conta">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 20 3M16 7l3 3"/></svg>
-        </button>
-        <button type="button" class="hide-tab" title="Esconder a aba. Ela volta pelo ícone perto do relógio." aria-label="Esconder a aba">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6M5 4h14"/></svg>
-        </button>
+        <span class="actions">
+          <button id="settings">Trocar conta</button>
+          <button type="button" class="hide-tab" title="A aba volta pelo ícone perto do relógio, ou abrindo o Commitly de novo.">Esconder</button>
+        </span>
       </footer>
     </section>
 
     <section class="panel setup" id="setup" data-step="key" hidden>
       <div class="setup-head">
         <h1>Conecte seu GitHub</h1>
-        <button type="button" class="hide-tab" title="Esconder a aba. Ela volta pelo ícone perto do relógio." aria-label="Esconder a aba">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6M5 4h14"/></svg>
-        </button>
+        <button type="button" class="hide-tab" title="A aba volta pelo ícone perto do relógio, ou abrindo o Commitly de novo.">Esconder</button>
       </div>
 
       <div data-for="login">

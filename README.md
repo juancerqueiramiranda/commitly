@@ -14,7 +14,7 @@ Contribuições em repositórios privados só entram se a opção de mostrá-las
 1. Baixe o [Commitly-Setup.exe](https://github.com/juancerqueiramiranda/commitly/releases/latest/download/Commitly-Setup.exe) e abra. Ele não tem assinatura digital, então o Windows pode avisar: **Mais informações > Executar assim mesmo**.
 2. Passe o mouse na aba, no topo da tela, e clique em **Entrar com o GitHub**. O navegador abre: digite nele o código que aparece na aba. Se preferir, dá para usar uma chave.
 3. No rodapé do painel você escolhe o tamanho da aba e do painel.
-4. A seta no canto do painel esconde a aba. O ícone perto do relógio traz ela de volta e tem: iniciar com o Windows, atualizar, trocar conta e sair.
+4. **Esconder** tira a aba da tela. O ícone perto do relógio traz ela de volta e tem: iniciar com o Windows, atualizar, trocar conta e sair.
 
 Atualiza a cada 15 minutos e some quando há algo em tela cheia.
 

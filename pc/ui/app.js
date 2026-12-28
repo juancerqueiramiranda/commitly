@@ -50,16 +50,26 @@ function accept(json) {
   setStatus(at);
 }
 
-function setStatus(at, problem) {
-  const time = new Date(at).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-  $("status").textContent = problem ? `${problem} Dados de ${time}.` : `Atualizado em ${time}`;
+function setStatus(at, problem = "") {
+  const date = new Date(at);
+  const time = date.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  const today = date.toDateString() === new Date().toDateString();
+  const when = today ? time : `${date.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}, ${time}`;
+  showStatus(problem ? `${problem} Dados de ${when}.` : `Atualizado: ${when}`, problem);
+}
+
+// O aviso de problema é mais longo e ocupa o lugar da legenda.
+function showStatus(text, problem) {
+  $("status").textContent = text;
+  $("status").title = text;
+  document.querySelector(".legend").hidden = !!problem;
 }
 
 const MESSAGES = {
   offline: "Sem conexão com o GitHub.",
   unauthorized: "O GitHub recusou o acesso. Ele pode ter expirado; conecte de novo.",
-  other: "O GitHub não respondeu como esperado.",
-  storage: "O Windows não deixou acessar a chave guardada.",
+  other: "O GitHub não respondeu direito.",
+  storage: "Sem acesso à chave guardada.",
   login_expired: "O código venceu. Peça outro.",
   login_denied: "A entrada foi cancelada no GitHub.",
 };
@@ -80,7 +90,7 @@ async function refresh() {
     else {
       $("tab-text").textContent = "Sem dados";
       $("name").textContent = "Sem dados ainda";
-      $("status").textContent = msg + " Nova tentativa em 1 minuto.";
+      showStatus(msg + " Nova tentativa em 1 minuto.", msg);
       showBoard();
       setTimeout(refresh, 60_000);
     }
