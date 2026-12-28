@@ -7,6 +7,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@stats": `${root}core/stats.js`,
+      "@badges": `${root}core/badges.css`,
     },
   },
   server: { fs: { allow: [root] } },

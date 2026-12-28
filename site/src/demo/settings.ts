@@ -23,7 +23,9 @@ export function setupSettings(close: CloseIsland): void {
   const sample = byId("sample");
   const buttons = [...settings.querySelectorAll<HTMLButtonElement>(".sizes button")];
   const isChosen = ({ dataset }: HTMLButtonElement) =>
-    dataset.tabSize === island.dataset.tab || dataset.panelSize === island.dataset.panel;
+    dataset.tabSize === island.dataset.tab ||
+    dataset.panelSize === island.dataset.panel ||
+    dataset.colorsOf === island.dataset.colors;
 
   const show = (inSettings: boolean) => {
     board.hidden = inSettings;
@@ -34,9 +36,10 @@ export function setupSettings(close: CloseIsland): void {
 
   for (const button of buttons) {
     button.addEventListener("click", () => {
-      const { tabSize, panelSize } = button.dataset;
+      const { tabSize, panelSize, colorsOf } = button.dataset;
       if (tabSize) island.dataset.tab = tabSize;
       if (panelSize) island.dataset.panel = panelSize;
+      if (colorsOf) island.dataset.colors = colorsOf;
       choose(button);
     });
   }

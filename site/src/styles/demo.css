@@ -15,7 +15,7 @@
   --open-w: min(634px, calc(100vw - 28px)); --open-h: 222px; --zoom: 1; --tab-w: 92px; --tab-h: 20px;
   position: fixed; z-index: 10; top: 0; left: 50%; transform: translateX(-50%);
   width: var(--tab-w); height: var(--tab-h); font-size: 13px; line-height: 1.3;
-  background: linear-gradient(to bottom, var(--tab) 62%, var(--deep) 100%) top / 100% calc(var(--open-h) * var(--zoom)) no-repeat var(--tab);
+  background: linear-gradient(to bottom, var(--tab) 62%, var(--deep) 100%) top / 100% calc(var(--open-h) * var(--zoom) + 1px) no-repeat var(--tab);
   border-radius: 0 0 10px 10px;
   transition: width .32s cubic-bezier(.2, .9, .25, 1), height .32s cubic-bezier(.2, .9, .25, 1), border-radius .32s;
 }
@@ -32,6 +32,8 @@
 }
 .tab::after { content: ""; position: absolute; inset: 0 -14px -14px; }
 .open .tab::after { display: none; }
+/* Aberta, a aba grande ficaria por cima do botão Voltar. */
+.open .tab { pointer-events: none; }
 .tab > span { transition: opacity .15s .12s; }
 .open .tab > span { opacity: 0; transition-delay: 0s; }
 .tab:focus-visible { outline-color: var(--l4); outline-offset: -3px; border-radius: 0 0 14px 14px; }
@@ -71,5 +73,10 @@
   .panel { padding-inline: 18px; }
   .panel-top { font-size: 12px; }
   .legend { display: none; }
-  .facts { justify-content: space-between; }
+  .streaks { flex: 1; justify-content: space-between; gap: 8px; font-size: 12px; }
+}
+@media (max-width: 360px) {
+  .streaks { font-size: 11px; }
+  .badge { gap: 3px; }
+  .badge svg { width: 14px; height: 14px; }
 }

@@ -1,10 +1,10 @@
 {
   "name": "commitly",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.2.1",
   "scripts": {
     "test": "node --test \"tests/*.test.mjs\"",
-    "sync": "node -e \"require('fs').copyFileSync('core/stats.js','pc/ui/stats.js')\"",
+    "sync": "node -e \"for (const f of ['stats.js','badges.css']) require('fs').copyFileSync('core/'+f,'pc/ui/'+f)\"",
     "build:iphone": "node iphone/build.mjs",
     "dev": "npm run sync && cd pc && tauri dev",
     "build:pc": "npm run sync && cd pc && tauri build"

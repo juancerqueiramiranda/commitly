@@ -1,6 +1,7 @@
 import "@fontsource-variable/funnel-display";
 import "@fontsource-variable/funnel-sans";
 import "./styles/base.css";
+import "@badges";
 import "./styles/demo.css";
 import "./styles/controls.css";
 import "./styles/sections.css";

@@ -1,17 +1,18 @@
-// Tamanho da aba e do painel. As medidas saem daqui para o CSS e para o Rust,
-// que precisa delas para saber quando o mouse está em cima.
+// Aparência escolhida nas configurações: tamanho da aba e do painel, cores dos quadradinhos.
+// As medidas saem daqui para o CSS e para o Rust, que precisa delas para saber quando o mouse está em cima.
 const Size = (() => {
   const KEY = "commitly-tamanho";
-  // Larguras pares: centralizadas, elas caem em pixels inteiros e as emendas não borram.
   const PANEL = [634, 222];
   const TABS = { line: [72, 5], small: [92, 20], normal: [196, 30], ask: [150, 22] };
   const PANELS = { small: 508 / 634, normal: 1 };
-  const choice = { tab: "small", panel: "normal" };
+  const COLORS = ["real", "fade"];
+  const choice = { tab: "small", panel: "normal", colors: "real" };
 
   try {
     const saved = JSON.parse(localStorage.getItem(KEY)) || {};
     if (saved.tab !== "ask" && TABS[saved.tab]) choice.tab = saved.tab;
     if (PANELS[saved.panel]) choice.panel = saved.panel;
+    if (COLORS.includes(saved.colors)) choice.colors = saved.colors;
   } catch { localStorage.removeItem(KEY); }
 
   // Leva o destaque de vidro até a opção escolhida. Escondido, o botão não tem medida.
@@ -21,17 +22,29 @@ const Size = (() => {
     button.parentElement.style.setProperty("--w", button.offsetWidth + "px");
   }
 
+  // Com a tela em 125% ou 150%, 634px viram meio pixel e a borda borra. Aqui a medida
+  // é ajustada para pixels inteiros da tela, e a largura também para ficar centralizada.
+  function fit([width, height]) {
+    const scale = window.devicePixelRatio;
+    const odd = Math.round(window.innerWidth * scale) % 2;
+    return [(Math.round((width * scale - odd) / 2) * 2 + odd) / scale, Math.round(height * scale) / scale];
+  }
+
   function apply() {
     // Na entrada a aba precisa de espaço para o aviso e o código.
     const name = $("setup").hidden ? choice.tab : "ask";
-    const tab = TABS[name];
     const zoom = PANELS[choice.panel];
+    const tab = fit(TABS[name]);
+    const panel = fit(PANEL.map((n) => n * zoom));
     document.body.dataset.tab = name;
+    document.body.dataset.colors = choice.colors;
     const css = document.documentElement.style;
     css.setProperty("--tab-w", tab[0] + "px");
     css.setProperty("--tab-h", tab[1] + "px");
+    css.setProperty("--wide", panel[0] + "px");
+    css.setProperty("--tall", panel[1] + "px");
     css.setProperty("--zoom", zoom);
-    invoke("set_layout", { tab, panel: PANEL.map((n) => n * zoom) });
+    invoke("set_layout", { tab, panel });
     for (const b of document.querySelectorAll("[data-size]")) {
       const [part, value] = b.dataset.size.split(":");
       b.setAttribute("aria-pressed", choice[part] === value);
@@ -47,6 +60,9 @@ const Size = (() => {
       apply();
     });
   }
+
+  // Trocar de monitor ou de escala muda o tamanho do pixel.
+  window.addEventListener("resize", apply);
 
   return { apply };
 })();

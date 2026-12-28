@@ -20,7 +20,9 @@ function render() {
   if ($("avatar").src !== data.avatar) $("avatar").src = data.avatar;
   $("total").innerHTML = "<b></b> no último ano";
   $("total").firstChild.textContent = plural(data.total, "contribuição", "contribuições");
-  $("streak").textContent = `Sequência: ${plural(data.current, "dia", "dias")} · Recorde do ano: ${plural(data.longest, "dia", "dias")}`;
+  $("streak").textContent = `Sequência: ${plural(data.current, "dia", "dias")}`;
+  $("record").textContent = `Recorde do ano: ${plural(data.longest, "dia", "dias")}`;
+  $("flame").classList.toggle("out", data.current === 0);
   $("months").replaceChildren(...Stats.months(data.weeks).map((m) => {
     const s = document.createElement("span");
     s.style.left = m.week * 11 + "px";

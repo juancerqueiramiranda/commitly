@@ -29,7 +29,9 @@ export function renderTab(data: Contributions): void {
   byId("tab-text").textContent = days(data.current);
   byId("name").textContent = data.name;
   byId("total").textContent = `${plural(data.total, "contribuição", "contribuições")} no último ano`;
-  byId("streak").textContent = `Sequência: ${days(data.current)} · Recorde do ano: ${days(data.longest)}`;
+  byId("streak").textContent = `Sequência: ${days(data.current)}`;
+  byId("record").textContent = `Recorde do ano: ${days(data.longest)}`;
+  byId("flame").classList.toggle("out", data.current === 0);
   byId("grid").replaceChildren(...all.map(describedCell));
   byId("months").replaceChildren(
     ...Stats.months(data.weeks).map(({ week, label }) => {

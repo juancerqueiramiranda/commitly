@@ -4,9 +4,11 @@
   <meta charset="utf-8">
   <title>Commitly</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="badges.css">
 </head>
 <body>
   <main id="island" class="island">
+    <div class="shine"></div>
     <div class="tab" id="tab" aria-hidden="true">
       <span class="mini" id="mini"></span>
       <span id="tab-text">Commitly</span>
@@ -23,7 +25,10 @@
       <div class="months" id="months"></div>
       <div class="grid" id="grid"></div>
       <div class="facts">
-        <span id="streak"></span>
+        <div class="streaks">
+          <span class="badge"><svg class="flame" id="flame" viewBox="0 0 24 24" aria-hidden="true"><path class="outer" fill="#0f9d45" d="M12 22.500C7 22.5 4 19 4 14.800C4 11 6.6 9.5 7 6C8.7 7 9.8 8.4 10.2 10C11.6 7.8 12.2 4.8 11 1.500C16.2 4 20 9.3 20 14.800C20 19 17 22.5 12 22.500Z"/><path class="middle" fill="#3be467" d="M12 22C8.8 22 6.8 19.8 6.8 17C6.8 14 9.6 12.4 11.2 8.500C14.4 10.8 17.2 13.6 17.2 17C17.2 19.8 15.2 22 12 22Z"/><path class="core" fill="#d9ffe5" d="M12 21.500C10.2 21.5 9.2 20.2 9.2 18.700C9.2 16.9 11 15.9 11.9 13.800C13.5 15.2 14.8 16.9 14.8 18.700C14.8 20.2 13.8 21.5 12 21.500Z"/><circle cx="6" cy="7" r="1" fill="#8dffb0"/><circle cx="16" cy="6" r=".8" fill="#8dffb0"/></svg><span id="streak"></span></span>
+          <span class="badge"><svg class="crown" viewBox="0 0 24 24" aria-hidden="true"><path fill="#f2c94c" stroke="#f2c94c" stroke-width="1.2" stroke-linejoin="round" d="M3.8 17.500L2.2 8L7.6 11.700L12 4.200L16.4 11.700L21.8 8L20.2 17.500Z"/><rect x="3.2" y="17" width="17.6" height="4" rx="1.2" fill="#cf972a"/><circle cx="2.2" cy="7.3" r="1.5" fill="#ffe08a"/><circle cx="12" cy="3.4" r="1.7" fill="#ffe08a"/><circle cx="21.8" cy="7.3" r="1.5" fill="#ffe08a"/><g><ellipse class="gem" cx="6.9" cy="15.2" rx="1.5" ry="1.7" fill="#12a548"/><ellipse class="gem" cx="12" cy="13.4" rx="2.2" ry="2.9" fill="#12a548"/><ellipse class="gem" cx="17.1" cy="15.2" rx="1.5" ry="1.7" fill="#12a548"/></g><path class="glint" fill="#fff" d="M13.5 6.500L14.2 10.300L18 11L14.2 11.700L13.5 15.500L12.8 11.700L9 11L12.8 10.300Z"/><path class="glint" fill="#fff" d="M18 11.500L18.5 13.700L20.7 14.200L18.5 14.700L18 16.900L17.5 14.700L15.3 14.200L17.5 13.700Z"/></svg><span id="record"></span></span>
+        </div>
         <span class="legend">Menos <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> Mais</span>
       </div>
       <footer>
@@ -46,6 +51,10 @@
       <div class="setting">
         <span id="panel-size">Tamanho quando passa o mouse</span>
         <span class="sizes" role="group" aria-labelledby="panel-size"><button data-size="panel:small">Menor</button><button data-size="panel:normal">Normal</button></span>
+      </div>
+      <div class="setting">
+        <span id="tab-colors">Quadradinhos da aba</span>
+        <span class="sizes" role="group" aria-labelledby="tab-colors"><button data-size="colors:real">Meus dias</button><button data-size="colors:fade">Degradê</button></span>
       </div>
       <div class="setting">
         <span id="account"></span>

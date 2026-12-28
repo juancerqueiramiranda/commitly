@@ -10,15 +10,24 @@
 [data-tab="small"] #tab-text, [data-tab="line"] .tab > span { display: none; }
 [data-tab="small"] .mini i { width: 6px; height: 6px; }
 
+/* Degradê nos quadradinhos da aba, no lugar dos dias da semana: escuro nas pontas e claro no meio. */
+[data-colors="fade"] .mini i:nth-child(1), [data-colors="fade"] .mini i:nth-child(7) { background: var(--l1) !important; }
+[data-colors="fade"] .mini i:nth-child(2), [data-colors="fade"] .mini i:nth-child(6) { background: var(--l2) !important; }
+[data-colors="fade"] .mini i:nth-child(3), [data-colors="fade"] .mini i:nth-child(5) { background: var(--l3) !important; }
+[data-colors="fade"] .mini i:nth-child(4) { background: var(--l4) !important; }
+
 .view[hidden] { display: none; }
 .view > * { animation: appear .22s ease-out; }
 @keyframes appear { from { opacity: 0; transform: translateY(4px); } }
 .view-title { font-size: 16px; font-weight: 600; }
 .panel-foot { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
 .panel-foot .sample { flex: 1; min-width: 0; }
-.setting { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 28px; margin-top: 14px; }
-#settings .sample { margin-top: 18px; }
-.panel::before { content: ""; position: absolute; inset: 0; border-radius: 0 0 24px 24px; pointer-events: none; background: linear-gradient(to top, #9dffbe33, transparent 16px); box-shadow: inset 0 -1px 0 #9dffbe73; }
+.setting { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 28px; margin-top: 10px; }
+#settings .sample { margin-top: 12px; }
+/* Reflexo de vidro embaixo. Herda os cantos da aba, para as duas bordas serem uma só.
+   A máscara apaga o contorno nas laterais, que aparecia como um risco no canto de cima. */
+.shine { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; background: linear-gradient(to top, #9dffbe33, transparent 16px); box-shadow: inset 0 -1px 0 #9dffbe73; -webkit-mask: linear-gradient(to top, #000 8px, transparent 24px); mask: linear-gradient(to top, #000 8px, transparent 24px); transition: opacity .1s; }
+.open .shine { opacity: 1; transition: opacity .2s .14s; }
 
 /* Vidro: brilho em cima, borda clara e fundo translúcido sobre o próprio painel. */
 .icon, .glass, .sizes { background: #ffffff1f; border-radius: 10px; box-shadow: inset 0 1px 0 #ffffff66, inset 0 0 0 1px #ffffff1f; }
@@ -31,7 +40,7 @@
 .icon:hover::after, .icon:focus-visible::after { opacity: 1; transform: none; }
 
 .sizes { position: relative; display: flex; padding: 2px; font-size: 12px; }
-.sizes button { background: none; font-size: inherit; position: relative; padding: 2px 12px; border-radius: 8px; color: #dbe8df; transition: color .2s; }
+.sizes button { white-space: nowrap; background: none; font-size: inherit; position: relative; padding: 2px 12px; border-radius: 8px; color: #dbe8df; transition: color .2s; }
 .sizes button:hover, .sizes [aria-pressed="true"] { color: #fff; }
 /* O destaque desliza de uma opção para a outra. */
 .sizes::before { content: ""; position: absolute; top: 2px; bottom: 2px; left: var(--x, 2px); width: var(--w, 0); border-radius: 8px; background: linear-gradient(#ffffff59, #ffffff2b); box-shadow: inset 0 1px 0 #ffffff99, 0 1px 3px #0000004d; transition: left .32s cubic-bezier(.3, 1.35, .5, 1), width .32s cubic-bezier(.3, 1.35, .5, 1); }
