@@ -7,9 +7,11 @@ import { setupCopy } from "./copyWidget";
 import { sampleContributions } from "./demo/data";
 import { setupIsland } from "./demo/island";
 import { renderTab, renderWidget } from "./demo/render";
+import { highlightPlatform } from "./platform";
 
 const data = sampleContributions(new Date());
 renderTab(data);
 renderWidget(data);
+highlightPlatform();
 setupIsland();
 setupCopy();

@@ -1,1 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><rect x="64" y="64" width="896" height="896" rx="200" fill="#0b0d0c"/><rect x="212" y="212" width="132" height="132" rx="28" fill="#1f2522"/><rect x="368" y="212" width="132" height="132" rx="28" fill="#0b7a3b"/><rect x="524" y="212" width="132" height="132" rx="28" fill="#22b14c"/><rect x="680" y="212" width="132" height="132" rx="28" fill="#0e4d2b"/><rect x="212" y="368" width="132" height="132" rx="28" fill="#22b14c"/><rect x="368" y="368" width="132" height="132" rx="28" fill="#3be467"/><rect x="524" y="368" width="132" height="132" rx="28" fill="#0b7a3b"/><rect x="680" y="368" width="132" height="132" rx="28" fill="#3be467"/><rect x="212" y="524" width="132" height="132" rx="28" fill="#0e4d2b"/><rect x="368" y="524" width="132" height="132" rx="28" fill="#22b14c"/><rect x="524" y="524" width="132" height="132" rx="28" fill="#3be467"/><rect x="680" y="524" width="132" height="132" rx="28" fill="#0b7a3b"/><rect x="212" y="680" width="132" height="132" rx="28" fill="#0b7a3b"/><rect x="368" y="680" width="132" height="132" rx="28" fill="#1f2522"/><rect x="524" y="680" width="132" height="132" rx="28" fill="#22b14c"/><rect x="680" y="680" width="132" height="132" rx="28" fill="#3be467"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c5a3e"/><stop offset=".38" stop-color="#0d1a17"/><stop offset="1" stop-color="#080b0c"/></linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#45c98a"/><stop offset=".4" stop-color="#22423a"/><stop offset="1" stop-color="#1a2023"/></linearGradient>
+  </defs>
+  <rect x="6" y="6" width="1012" height="1012" rx="276" fill="url(#bg)" stroke="url(#edge)" stroke-width="12"/>
+  <path fill="#f5f5f5" d="M475 245H658a18 18 0 0 1 18 18V334a18 18 0 0 1-18 18H475a166.5 166.5 0 0 0 0 333H592a18 18 0 0 1 18 18V774a18 18 0 0 1-18 18H475a273.5 273.5 0 0 1 0-547Z"/>
+  <g>
+    <rect x="645" y="386" width="106" height="106" rx="22" fill="#1f7a50"/>
+    <rect x="791" y="386" width="106" height="106" rx="22" fill="#34dd80"/>
+    <rect x="504" y="532" width="106" height="106" rx="22" fill="#23995f"/>
+    <rect x="645" y="532" width="106" height="106" rx="22" fill="#2fd077"/>
+    <rect x="791" y="532" width="106" height="106" rx="22" fill="#27ae6b"/>
+    <rect x="645" y="678" width="106" height="106" rx="22" fill="#22a064"/>
+    <rect x="791" y="678" width="106" height="106" rx="22" fill="#218a5f"/>
+  </g>
+</svg>

@@ -20,9 +20,10 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--l4); outlin
   transition: width .32s cubic-bezier(.2, .9, .25, 1), height .32s cubic-bezier(.2, .9, .25, 1), border-radius .32s, transform .25s;
 }
 /* Cantos côncavos que "colam" a aba na borda da tela */
-.island::before, .island::after { content: ""; position: absolute; top: 0; width: 12px; height: 12px; }
-.island::before { right: 100%; background: radial-gradient(circle at 0 100%, transparent 11.5px, var(--bg) 12px); }
-.island::after { left: 100%; background: radial-gradient(circle at 100% 100%, transparent 11.5px, var(--bg) 12px); }
+/* Os 2px extras entram por baixo da aba: sem eles aparece uma fresta entre as peças. */
+.island::before, .island::after { content: ""; position: absolute; top: 0; width: 14px; height: 12px; }
+.island::before { right: calc(100% - 2px); background: radial-gradient(circle at 0 100%, transparent 11.5px, var(--bg) 12px); }
+.island::after { left: calc(100% - 2px); background: radial-gradient(circle at 100% 100%, transparent 11.5px, var(--bg) 12px); }
 .open .island { width: var(--open-w); height: var(--open-h); border-radius: 0 0 24px 24px; }
 .away .island { transform: translate(-50%, -110%); }
 

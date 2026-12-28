@@ -57,8 +57,8 @@ export function sampleContributions(today: Date): Contributions {
   return Stats.parse({
     data: {
       viewer: {
-        login: "ana",
-        name: "Ana Souza",
+        login: "juan",
+        name: "Juan Pablo",
         avatarUrl: "",
         contributionsCollection: { contributionCalendar: { totalContributions: sum, weeks } },
       },

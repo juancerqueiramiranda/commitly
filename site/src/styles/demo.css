@@ -19,9 +19,10 @@
   border-radius: 0 0 14px 14px;
   transition: width .32s cubic-bezier(.2, .9, .25, 1), height .32s cubic-bezier(.2, .9, .25, 1), border-radius .32s;
 }
-.island::before, .island::after { content: ""; position: absolute; top: 0; width: 12px; height: 12px; }
-.island::before { right: calc(100% - .5px); background: radial-gradient(circle at 0 100%, transparent 11.5px, var(--tab) 12px); }
-.island::after { left: calc(100% - .5px); background: radial-gradient(circle at 100% 100%, transparent 11.5px, var(--tab) 12px); }
+/* Os 2px extras entram por baixo da aba: sem eles aparece uma fresta entre as peças. */
+.island::before, .island::after { content: ""; position: absolute; top: 0; width: 14px; height: 12px; }
+.island::before { right: calc(100% - 2px); background: radial-gradient(circle at 0 100%, transparent 11.5px, var(--tab) 12px); }
+.island::after { left: calc(100% - 2px); background: radial-gradient(circle at 100% 100%, transparent 11.5px, var(--tab) 12px); }
 .island.open { width: var(--open-w); height: var(--open-h); border-radius: 0 0 24px 24px; }
 
 .tab {

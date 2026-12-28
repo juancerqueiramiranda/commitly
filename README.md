@@ -1,3 +1,5 @@
+<img src="pc/icon.svg" alt="" width="96">
+
 # Commitly
 
 Suas contribuições do GitHub no topo da tela do Windows e em um widget do iPhone.
@@ -14,7 +16,7 @@ Ainda não funciona no Mac.
 Contribuições em repositórios privados só entram se a opção de mostrá-las estiver ligada no seu perfil do GitHub.
 
 ## 2. Windows
-1. Baixe o `Commitly_0.1.0_x64-setup.exe` em [Releases](https://github.com/juancerqueiramiranda/commitly/releases) e abra. Ele não tem assinatura digital, então o Windows pode avisar: **Mais informações > Executar assim mesmo**.
+1. Baixe o [Commitly-Setup.exe](https://getcommitly.vercel.app/Commitly-Setup.exe) e abra. Ele não tem assinatura digital, então o Windows pode avisar: **Mais informações > Executar assim mesmo**.
 2. Cole a chave no painel que se abre.
 3. Passe o mouse na aba para abrir. O ícone perto do relógio tem: mostrar/esconder, iniciar com o Windows, atualizar, trocar chave e sair.
 
@@ -31,6 +33,6 @@ O iOS decide quando atualizar; o widget pede a cada 30 minutos.
 
 ## Desenvolver
 - `npm install`, `npm test`
-- `npm run dev` abre no PC; `npm run build:pc` gera o instalador (precisa de Rust).
+- `npm run dev` abre no PC; `npm run build:pc` gera o instalador (precisa de Rust). Para publicar, copie-o para `site/public/Commitly-Setup.exe`.
 - `npm run build:iphone` regenera `iphone/Commitly.js` a partir de `widget.src.js` e `core/stats.js`.
 - A página fica em `site/`: `cd site && npm install && npm run dev`. Cada envio para a `main` publica de novo na Vercel.

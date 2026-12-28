@@ -25,6 +25,7 @@ code { font-size: .95em; background: #d6f3dd; padding: .1em .35em; border-radius
 }
 .button:hover { background: var(--deep); }
 .button:focus-visible { outline-color: var(--ink); }
+.button.big { display: inline-flex; align-items: center; gap: 12px; padding: 20px 34px; border-radius: 14px; font-size: 1.25rem; }
 .button.small { padding: 10px 16px; font-size: 1rem; }
 
 @media (prefers-reduced-motion: reduce) {

@@ -8,6 +8,8 @@
   <meta property="og:title" content="Commitly">
   <meta property="og:description" content="Suas contribuições do GitHub no topo da tela do Windows e em um widget do iPhone.">
   <meta property="og:url" content="https://getcommitly.vercel.app">
+  <meta property="og:image" content="https://getcommitly.vercel.app/compartilhar.png">
+  <meta name="twitter:card" content="summary_large_image">
   <meta property="og:type" content="website">
   <meta name="theme-color" content="#3be467">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -38,13 +40,15 @@
 
   <main>
     <section class="hero">
+      <div class="brand"><img src="/icon.svg" alt="" width="44" height="44"><img class="brand-name" src="/wordmark-dark.svg" alt="Commitly" width="121" height="28"></div>
       <p class="hint"><span class="with-mouse">Passe o mouse na aba aqui em cima</span><span class="with-touch">Toque na aba aqui em cima</span></p>
       <h1>Seu ano no GitHub, colado no topo da tela</h1>
       <p class="lead">O Commitly é uma aba que fica no alto do Windows. Ela mostra há quantos dias você não para e abre o ano inteiro quando o mouse passa. No iPhone, ele é um widget.</p>
       <div class="actions">
-        <a class="button" href="#instalar">Ver como instalar</a>
-        <a class="link" href="https://github.com/juancerqueiramiranda/commitly">Código no GitHub</a>
+        <a class="button big for-windows" href="/Commitly-Setup.exe" download><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3 3h8.5v8.5H3zM12.5 3H21v8.5h-8.5zM3 12.5h8.5V21H3zM12.5 12.5H21V21h-8.5z"/></svg>Baixar para Windows</a>
+        <a class="button big for-iphone" href="#instalar">Instalar no iPhone</a>
       </div>
+      <p class="needs">Grátis. Windows 10 ou 11, de 64 bits.</p>
     </section>
 
     <section class="phone">
@@ -71,6 +75,17 @@
       </div>
       <div class="platforms">
         <div>
+          <h3>Windows</h3>
+          <ol>
+            <li>Baixe o instalador e abra.
+              <div class="copy"><a class="button small" href="/Commitly-Setup.exe" download>Baixar para Windows</a></div>
+            </li>
+            <li>Se o Windows avisar que não conhece o app, escolha Mais informações e depois Executar assim mesmo. O aviso aparece porque o instalador não tem assinatura digital.</li>
+            <li>Cole a chave no painel que se abre.</li>
+            <li>Pronto. A aba inicia junto com o Windows, e dá para desligar isso no ícone perto do relógio.</li>
+          </ol>
+        </div>
+        <div class="iphone-steps">
           <h3>iPhone</h3>
           <ol>
             <li>Instale o <a href="https://apps.apple.com/app/scriptable/id1405459188">Scriptable</a>.</li>
@@ -80,15 +95,6 @@
             </li>
             <li>Rode o script e cole a chave.</li>
             <li>Adicione um widget médio do Scriptable à Tela de Início e escolha o script Commitly.</li>
-          </ol>
-        </div>
-        <div>
-          <h3>Windows</h3>
-          <p class="notice">O instalador ainda não foi publicado. Quando sair, estará na <a href="https://github.com/juancerqueiramiranda/commitly/releases">página de versões</a>.</p>
-          <ol>
-            <li>Baixe e abra o instalador. Como ele não tem assinatura digital, o Windows pode avisar: escolha Mais informações e depois Executar assim mesmo.</li>
-            <li>Cole a chave no painel que se abre.</li>
-            <li>Pronto. A aba inicia junto com o Windows, e dá para desligar isso no ícone perto do relógio.</li>
           </ol>
         </div>
       </div>
@@ -107,8 +113,8 @@
   </main>
 
   <footer class="foot">
-    <span>Commitly</span>
-    <a href="https://github.com/juancerqueiramiranda/commitly">GitHub</a>
+    <div class="lockup"><img src="/icon.svg" alt="" width="88" height="88"><img class="lockup-name" src="/wordmark-light.svg" alt="Commitly" width="1262" height="293"></div>
+    <a href="https://github.com/juancerqueiramiranda/commitly">Código no GitHub</a>
   </footer>
   <script type="module" src="/src/main.ts"></script>
 </body>
