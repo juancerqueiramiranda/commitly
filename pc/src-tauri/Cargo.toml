@@ -1,0 +1,27 @@
+[package]
+name = "commitly"
+version = "0.1.0"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-autostart = "2"
+tauri-plugin-single-instance = "2"
+reqwest = { version = "0.13", default-features = false, features = ["json", "native-tls"] }
+serde_json = "1"
+opener = "0.7"
+
+# Fora do Windows (só para testar) o keyring usa um cofre falso, em memória.
+[target.'cfg(windows)'.dependencies]
+keyring = { version = "3", features = ["windows-native"] }
+windows-sys = { version = "0.59", features = ["Win32_UI_Shell"] }
+
+[target.'cfg(not(windows))'.dependencies]
+keyring = "3"
+
+[profile.release]
+opt-level = "s"
+strip = true

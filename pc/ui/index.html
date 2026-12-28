@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Commitly</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="island" class="island">
+    <div class="tab" id="tab" aria-hidden="true">
+      <span class="mini" id="mini"></span>
+      <span id="tab-text">Commitly</span>
+    </div>
+
+    <section class="panel" id="board" hidden>
+      <header>
+        <button class="who" id="profile" title="Abrir perfil no GitHub">
+          <img id="avatar" alt="" width="26" height="26" hidden>
+          <span id="name"></span>
+        </button>
+        <span class="total" id="total"></span>
+      </header>
+      <div class="months" id="months"></div>
+      <div class="grid" id="grid"></div>
+      <div class="facts">
+        <span id="streak"></span>
+        <span class="legend">Menos <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> Mais</span>
+      </div>
+      <footer>
+        <span id="status" role="status"></span>
+        <button id="settings" title="Trocar chave" aria-label="Trocar chave">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 20 3M16 7l3 3"/></svg>
+        </button>
+      </footer>
+    </section>
+
+    <form class="panel setup" id="setup" hidden>
+      <h1>Conecte seu GitHub</h1>
+      <p>Crie uma chave sem nenhuma permissão extra e cole aqui. Ela fica guardada no Gerenciador de Credenciais do Windows.</p>
+      <div class="row">
+        <input id="token" type="password" placeholder="github_pat_…" aria-label="Chave do GitHub" autocomplete="off" spellcheck="false" required>
+        <button class="primary" id="connect">Conectar</button>
+      </div>
+      <p class="error" id="setup-error" role="alert"></p>
+      <div class="row links">
+        <button type="button" id="create-token">Criar chave no GitHub</button>
+        <button type="button" id="cancel">Voltar</button>
+      </div>
+    </form>
+  </main>
+  <script src="stats.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Commitly",
+  "version": "0.1.0",
+  "identifier": "app.commitly.widget",
+  "build": { "frontendDist": "../ui" },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [{
+      "label": "main", "title": "Commitly",
+      "width": 680, "height": 240,
+      "decorations": false, "transparent": true, "shadow": false,
+      "alwaysOnTop": true, "skipTaskbar": true, "resizable": false,
+      "maximizable": false, "focus": false
+    }],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' https://avatars.githubusercontent.com; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.ico"],
+    "windows": { "nsis": { "installMode": "currentUser", "languages": ["PortugueseBR"] } }
+  }
+}

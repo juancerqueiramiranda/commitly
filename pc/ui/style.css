@@ -1,0 +1,67 @@
+/* As medidas da aba e do painel precisam bater com pc/src-tauri/src/geometry.rs */
+:root {
+  --tab-w: 196px; --tab-h: 30px;
+  --open-w: 633px; --open-h: 222px;
+  --bg: #0b0d0c; --text: #f1f5f2; --dim: #9aa69e;
+  --l0: #1f2522; --l1: #0e4d2b; --l2: #0b7a3b; --l3: #22b14c; --l4: #3be467;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: transparent; }
+body { font: 13px/1.3 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: var(--text); user-select: none; cursor: default; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--l4); outline-offset: 2px; border-radius: 6px; }
+[hidden] { display: none !important; }
+
+.island {
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: var(--tab-w); height: var(--tab-h);
+  background: linear-gradient(to bottom, var(--bg) 62%, #0a5c2c 100%) top / 100% var(--open-h) no-repeat var(--bg);
+  border-radius: 0 0 14px 14px;
+  transition: width .32s cubic-bezier(.2, .9, .25, 1), height .32s cubic-bezier(.2, .9, .25, 1), border-radius .32s, transform .25s;
+}
+/* Cantos côncavos que "colam" a aba na borda da tela */
+.island::before, .island::after { content: ""; position: absolute; top: 0; width: 12px; height: 12px; }
+.island::before { right: 100%; background: radial-gradient(circle at 0 100%, transparent 11.5px, var(--bg) 12px); }
+.island::after { left: 100%; background: radial-gradient(circle at 100% 100%, transparent 11.5px, var(--bg) 12px); }
+.open .island { width: var(--open-w); height: var(--open-h); border-radius: 0 0 24px 24px; }
+.away .island { transform: translate(-50%, -110%); }
+
+.tab { position: absolute; inset: 0 0 auto; height: var(--tab-h); display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 12px; font-weight: 600; transition: opacity .15s .12s; white-space: nowrap; }
+.open .tab { opacity: 0; transition-delay: 0s; }
+.mini { display: flex; gap: 3px; }
+.mini i { width: 8px; height: 8px; }
+
+.panel { position: absolute; top: 0; left: 50%; width: var(--open-w); height: var(--open-h); margin-left: calc(var(--open-w) / -2); padding: 14px 26px 10px; opacity: 0; visibility: hidden; transition: opacity .1s, visibility 0s .1s; }
+.island { overflow: visible; }
+.open .panel { opacity: 1; visibility: visible; transition: opacity .2s .14s; }
+
+header { display: flex; justify-content: space-between; align-items: center; height: 28px; }
+.who { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 600; }
+.who img { border-radius: 50%; background: var(--l0); }
+.total { color: var(--dim); }
+.total b { color: var(--text); font-weight: 600; }
+
+.months { position: relative; height: 16px; margin-top: 8px; font-size: 11px; color: var(--dim); }
+.months span { position: absolute; }
+.grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 9px); grid-auto-columns: 9px; gap: 2px; margin-top: 3px; }
+.grid i, .mini i, .legend i { border-radius: 2px; background: var(--l0); }
+i.l1 { background: var(--l1) !important; } i.l2 { background: var(--l2) !important; }
+i.l3 { background: var(--l3) !important; } i.l4 { background: var(--l4) !important; }
+.grid i:hover { outline: 1px solid var(--text); }
+
+.facts { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+.legend { display: flex; align-items: center; gap: 3px; font-size: 11px; color: var(--dim); }
+.legend i { width: 9px; height: 9px; }
+footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 11px; color: #c3d6ca; min-height: 18px; }
+footer button { opacity: .8; } footer button:hover { opacity: 1; }
+
+.setup h1 { font-size: 16px; font-weight: 600; margin-top: 6px; }
+.setup p { margin-top: 6px; color: var(--dim); max-width: 520px; }
+.row { display: flex; gap: 10px; margin-top: 14px; }
+.setup input { flex: 1; font: inherit; color: var(--text); background: var(--l0); border: 1px solid #36403a; border-radius: 8px; padding: 8px 12px; user-select: text; }
+.primary { background: var(--l4); color: #04210e; font-weight: 600; border-radius: 8px; padding: 8px 18px; }
+.primary:disabled { opacity: .6; cursor: default; }
+.setup .error { color: #ffb4a8; min-height: 17px; }
+.links { margin-top: 6px; gap: 22px; }
+.links button { text-decoration: underline; text-underline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { * { transition-duration: .01s !important; transition-delay: 0s !important; } }
