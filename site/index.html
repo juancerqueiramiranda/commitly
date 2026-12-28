@@ -15,26 +15,47 @@
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
 </head>
 <body>
-  <aside class="island" id="island" aria-label="Demonstração do Commitly">
+  <aside class="island" id="island" data-tab="small" data-panel="normal" aria-label="Demonstração do Commitly">
     <button class="tab" id="tab" aria-expanded="false" aria-controls="panel" aria-label="Abrir ou fechar a aba de demonstração">
       <span class="cells mini" id="mini"></span>
       <span id="tab-text">Commitly</span>
     </button>
     <div class="panel" id="panel">
-      <div class="panel-top">
-        <span class="who"><img src="/icon.svg" alt="" width="26" height="26"><span id="name"></span></span>
-        <span class="dim" id="total"></span>
+      <div class="view" id="board">
+        <div class="panel-top">
+          <span class="who"><img src="/perfil.jpg" alt="" width="28" height="28"><span id="name"></span></span>
+          <span class="dim" id="total"></span>
+        </div>
+        <div class="year">
+          <div class="months" id="months"></div>
+          <div class="cells grid" id="grid"></div>
+        </div>
+        <div class="facts">
+          <span id="streak"></span>
+          <span class="cells legend">Menos <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> Mais</span>
+        </div>
+        <div class="panel-foot">
+          <span class="sample" id="sample" role="status">Dados de exemplo. No app, entram os seus.</span>
+          <button class="icon" id="open-settings" data-tip="Configurações" aria-label="Configurações"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button>
+          <button class="icon" id="switch-account" data-tip="Trocar conta" aria-label="Trocar conta"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 20c0-4 3-6 7-6 1 0 2 .1 2.800.4M15 17h6M18.500 14.500 21 17l-2.500 2.500"/></svg></button>
+          <button class="icon" id="hide-tab" data-tip="Esconder a aba" aria-label="Esconder a aba"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16l6-6 6 6M5 5h14"/></svg></button>
+        </div>
       </div>
-      <div class="year">
-        <div class="months" id="months"></div>
-        <div class="cells grid" id="grid"></div>
+      <div class="view" id="settings" hidden>
+        <div class="panel-top">
+          <b class="view-title">Configurações</b>
+          <button class="glass" id="close-settings">Voltar</button>
+        </div>
+        <div class="setting">
+          <span id="tab-size">Tamanho da aba fechada</span>
+          <span class="sizes" role="group" aria-labelledby="tab-size"><button data-tab-size="line">Linha</button><button data-tab-size="small">Pequena</button><button data-tab-size="normal">Grande</button></span>
+        </div>
+        <div class="setting">
+          <span id="panel-size">Tamanho quando passa o mouse</span>
+          <span class="sizes" role="group" aria-labelledby="panel-size"><button data-panel-size="small">Menor</button><button data-panel-size="normal">Normal</button></span>
+        </div>
+        <p class="sample">Mude aqui e feche a aba para ver como ela fica.</p>
       </div>
-      <div class="facts">
-        <span id="streak"></span>
-        <span id="record"></span>
-        <span class="cells legend">Menos <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> Mais</span>
-      </div>
-      <p class="sample">Dados de exemplo. No app, entram os seus.</p>
     </div>
   </aside>
 
@@ -43,7 +64,7 @@
       <div class="brand"><img src="/icon.svg" alt="" width="44" height="44"><img class="brand-name" src="/wordmark-dark.svg" alt="Commitly" width="121" height="28"></div>
       <p class="hint"><span class="with-mouse">Passe o mouse na aba aqui em cima</span><span class="with-touch">Toque na aba aqui em cima</span></p>
       <h1>Seu ano no GitHub, colado no topo da tela</h1>
-      <p class="lead">O Commitly é uma aba que fica no alto do Windows. Ela mostra há quantos dias você não para e abre o ano inteiro quando o mouse passa. No iPhone, ele é um widget.</p>
+      <p class="lead">O Commitly é uma aba que fica no alto do Windows. Ela mostra a sua semana em quadradinhos e abre o ano inteiro quando o mouse passa. No iPhone, ele é um widget.</p>
       <div class="actions">
         <a class="button big for-windows" href="https://github.com/juancerqueiramiranda/commitly/releases/latest/download/Commitly-Setup.exe"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3 3h8.5v8.5H3zM12.5 3H21v8.5h-8.5zM3 12.5h8.5V21H3zM12.5 12.5H21V21h-8.5z"/></svg>Baixar para Windows</a>
         <a class="button big for-iphone" href="#instalar">Instalar no iPhone</a>
@@ -105,6 +126,7 @@
       <dl>
         <div><dt>Funciona no Mac?</dt><dd>Ainda não. Por enquanto, só Windows e iPhone.</dd></div>
         <div><dt>Onde fica o acesso ao meu GitHub?</dt><dd>No próprio aparelho: no Gerenciador de Credenciais do Windows ou no Keychain do iPhone. O Commitly fala direto com o GitHub, sem servidor no meio.</dd></div>
+        <div><dt>Dá para diminuir a aba?</dt><dd>Dá. Nas configurações ela pode ser pequena, grande ou só uma linha na borda da tela. Você também pode esconder a aba.</dd></div>
         <div><dt>A aba atrapalha jogos e vídeos?</dt><dd>Não. Ela some quando há algo em tela cheia.</dd></div>
         <div><dt>De quanto em quanto tempo atualiza?</dt><dd>A cada 15 minutos no Windows. No iPhone o pedido é a cada 30 minutos, mas quem decide a hora é o iOS.</dd></div>
         <div><dt>Repositórios privados contam?</dt><dd>Só se a opção de mostrar contribuições privadas estiver ligada no seu perfil do GitHub.</dd></div>

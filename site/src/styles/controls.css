@@ -1,0 +1,43 @@
+/* Tamanhos, botões de vidro e configurações da demonstração. Iguais aos de pc/ui/style.css. */
+.island button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
+.island button:focus-visible { outline: 2px solid var(--l4); outline-offset: 2px; }
+.island[data-panel="small"] { --zoom: calc(508 / 634); }
+.island[data-tab="normal"] { --tab-w: 196px; --tab-h: 30px; }
+.island[data-tab="normal"]:not(.open) { border-radius: 0 0 14px 14px; }
+.island[data-tab="line"] { --tab-w: 72px; --tab-h: 5px; }
+.island[data-tab="line"]:not(.open) { background: var(--l3); border-radius: 0 0 4px 4px; }
+.island[data-tab="line"]:not(.open)::before, .island[data-tab="line"]:not(.open)::after { display: none; }
+[data-tab="small"] #tab-text, [data-tab="line"] .tab > span { display: none; }
+[data-tab="small"] .mini i { width: 6px; height: 6px; }
+
+.view[hidden] { display: none; }
+.view > * { animation: appear .22s ease-out; }
+@keyframes appear { from { opacity: 0; transform: translateY(4px); } }
+.view-title { font-size: 16px; font-weight: 600; }
+.panel-foot { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.panel-foot .sample { flex: 1; min-width: 0; }
+.setting { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 28px; margin-top: 14px; }
+#settings .sample { margin-top: 18px; }
+.panel::before { content: ""; position: absolute; inset: 0; border-radius: 0 0 24px 24px; pointer-events: none; background: linear-gradient(to top, #9dffbe33, transparent 16px); box-shadow: inset 0 -1px 0 #9dffbe73; }
+
+/* Vidro: brilho em cima, borda clara e fundo translúcido sobre o próprio painel. */
+.icon, .glass, .sizes { background: #ffffff1f; border-radius: 10px; box-shadow: inset 0 1px 0 #ffffff66, inset 0 0 0 1px #ffffff1f; }
+.icon { flex: none; padding: 0; position: relative; display: grid; place-items: center; width: 28px; height: 24px; }
+.glass { padding: 3px 12px; font-size: 12px; }
+.icon, .glass { transition: background .18s, transform .25s cubic-bezier(.3, 1.6, .5, 1); }
+.icon:hover, .glass:hover { background: #ffffff3d; transform: scale(1.06); }
+.icon:active, .glass:active { transform: scale(.93); transition-duration: .08s; }
+.icon::after { content: attr(data-tip); position: absolute; right: 0; bottom: calc(100% + 5px); padding: 3px 8px; border-radius: 7px; background: #f1f5f2; color: #0b0d0c; font-size: 11px; white-space: nowrap; opacity: 0; transform: translateY(3px); pointer-events: none; transition: opacity .15s, transform .15s; }
+.icon:hover::after, .icon:focus-visible::after { opacity: 1; transform: none; }
+
+.sizes { position: relative; display: flex; padding: 2px; font-size: 12px; }
+.sizes button { background: none; font-size: inherit; position: relative; padding: 2px 12px; border-radius: 8px; color: #dbe8df; transition: color .2s; }
+.sizes button:hover, .sizes [aria-pressed="true"] { color: #fff; }
+/* O destaque desliza de uma opção para a outra. */
+.sizes::before { content: ""; position: absolute; top: 2px; bottom: 2px; left: var(--x, 2px); width: var(--w, 0); border-radius: 8px; background: linear-gradient(#ffffff59, #ffffff2b); box-shadow: inset 0 1px 0 #ffffff99, 0 1px 3px #0000004d; transition: left .32s cubic-bezier(.3, 1.35, .5, 1), width .32s cubic-bezier(.3, 1.35, .5, 1); }
+
+@media (max-width: 560px) {
+  .setting { font-size: 12px; }
+  .sizes button { padding-inline: 7px; }
+}
+@media (prefers-reduced-motion: reduce) { .view > * { animation: none; } }

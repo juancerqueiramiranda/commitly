@@ -4,8 +4,11 @@ const CLOSE_DELAY = 200;
 const INTRO_START = 700;
 const INTRO_END = 3600;
 
+/** Fecha a aba da demonstração. */
+export type CloseIsland = () => void;
+
 /** Abre com o mouse, como no Windows. No toque e no teclado, o botão alterna. */
-export function setupIsland(): void {
+export function setupIsland(): CloseIsland {
   const island = byId("island");
   const tab = byId("tab");
   let closing: number | undefined;
@@ -45,7 +48,9 @@ export function setupIsland(): void {
   });
 
   // Uma única abertura na chegada, para mostrar o que a aba faz.
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  window.setTimeout(() => { if (!touched && window.scrollY < 80) setOpen(true); }, INTRO_START);
-  window.setTimeout(() => { if (!touched) setOpen(false); }, INTRO_END);
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    window.setTimeout(() => { if (!touched && window.scrollY < 80) setOpen(true); }, INTRO_START);
+    window.setTimeout(() => { if (!touched) setOpen(false); }, INTRO_END);
+  }
+  return () => setOpen(false);
 }

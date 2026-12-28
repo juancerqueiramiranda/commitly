@@ -12,21 +12,21 @@
 .cells i.l4 { background: var(--l4); }
 
 .island {
-  --open-w: min(633px, calc(100vw - 28px)); --open-h: 222px;
+  --open-w: min(634px, calc(100vw - 28px)); --open-h: 222px; --zoom: 1; --tab-w: 92px; --tab-h: 20px;
   position: fixed; z-index: 10; top: 0; left: 50%; transform: translateX(-50%);
-  width: 196px; height: 30px; font-size: 13px; line-height: 1.3;
-  background: linear-gradient(to bottom, var(--tab) 62%, var(--deep) 100%) top / 100% var(--open-h) no-repeat var(--tab);
-  border-radius: 0 0 14px 14px;
+  width: var(--tab-w); height: var(--tab-h); font-size: 13px; line-height: 1.3;
+  background: linear-gradient(to bottom, var(--tab) 62%, var(--deep) 100%) top / 100% calc(var(--open-h) * var(--zoom)) no-repeat var(--tab);
+  border-radius: 0 0 10px 10px;
   transition: width .32s cubic-bezier(.2, .9, .25, 1), height .32s cubic-bezier(.2, .9, .25, 1), border-radius .32s;
 }
 /* Os 2px extras entram por baixo da aba: sem eles aparece uma fresta entre as peças. */
 .island::before, .island::after { content: ""; position: absolute; top: 0; width: 14px; height: 12px; }
 .island::before { right: calc(100% - 2px); background: radial-gradient(circle at 0 100%, transparent 11.5px, var(--tab) 12px); }
 .island::after { left: calc(100% - 2px); background: radial-gradient(circle at 100% 100%, transparent 11.5px, var(--tab) 12px); }
-.island.open { width: var(--open-w); height: var(--open-h); border-radius: 0 0 24px 24px; }
+.island.open { width: calc(var(--open-w) * var(--zoom)); height: calc(var(--open-h) * var(--zoom)); border-radius: 0 0 24px 24px; }
 
 .tab {
-  position: absolute; z-index: 1; inset: 0 0 auto; width: 100%; height: 30px; padding: 0; border: 0;
+  position: absolute; z-index: 1; inset: 0 0 auto; width: 100%; height: var(--tab-h); padding: 0; border: 0;
   display: flex; align-items: center; justify-content: center; gap: 10px;
   font: 600 12px/1 inherit; font-family: inherit; color: inherit; background: none; white-space: nowrap; cursor: pointer;
 }
@@ -39,22 +39,24 @@
 .mini i { width: 8px; height: 8px; }
 
 .panel {
+  zoom: var(--zoom);
   position: absolute; top: 0; left: 50%; width: var(--open-w); height: var(--open-h); transform: translateX(-50%);
   padding: 14px 26px 10px; opacity: 0; visibility: hidden; transition: opacity .1s, visibility 0s .1s;
 }
 .open .panel { opacity: 1; visibility: visible; transition: opacity .2s .14s; }
 .panel-top { display: flex; justify-content: space-between; align-items: center; height: 28px; gap: 12px; }
 .who { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.who img { border-radius: 50%; }
 /* Em telas estreitas, sobra à vista a parte mais recente do ano. */
 .year { display: flex; flex-direction: column; align-items: flex-end; overflow: hidden; margin-top: 8px; }
 .year > * { width: 581px; flex: none; }
 .months { position: relative; height: 16px; font-size: 11px; color: var(--dim); }
 .months span { position: absolute; }
 .grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 9px); grid-auto-columns: 9px; gap: 2px; margin-top: 3px; }
-.facts { display: flex; align-items: center; gap: 18px; margin-top: 12px; white-space: nowrap; }
+.facts { display: flex; align-items: center; gap: 12px; margin-top: 12px; white-space: nowrap; }
 .legend { display: flex; align-items: center; gap: 3px; margin-left: auto; font-size: 11px; color: var(--dim); }
 .legend i { width: 9px; height: 9px; }
-.sample { margin-top: 9px; font-size: 11px; color: #c3d6ca; }
+.sample { font-size: 11px; color: #c3d6ca; }
 
 .widget {
   width: 338px; height: 158px; padding: 14px 18px; border-radius: 24px;
