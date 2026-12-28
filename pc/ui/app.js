@@ -39,6 +39,7 @@ function render() {
 function showBoard() {
   $("setup").hidden = true;
   $("board").hidden = false;
+  Size.apply();
 }
 
 function accept(json) {

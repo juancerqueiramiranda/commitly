@@ -90,9 +90,9 @@ try {
   Wait-Panel $false 15 "fechou sozinho, sem o mouse"
   Start-Sleep 1
   (Save-Screen "2-aba-fechada").Dispose()
-  if (-not (Test-Dark ($middle - [int](90 * $scale)) ($rect.Top + [int](15 * $scale)))) { throw "A aba fechada sumiu" }
+  if (-not (Test-Dark ($middle - [int](70 * $scale)) ($rect.Top + [int](11 * $scale)))) { throw "A aba fechada sumiu" }
 
-  [void][Native]::SetCursorPos($middle, $rect.Top + 8)
+  [void][Native]::SetCursorPos($middle, $rect.Top + 3)
   Wait-Panel $true 5 "abriu com o mouse"
   Start-Sleep 1
   (Save-Screen "3-com-o-mouse").Dispose()

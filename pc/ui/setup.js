@@ -33,6 +33,7 @@ const Setup = (() => {
   async function show(error = "") {
     $("board").hidden = true;
     $("setup").hidden = false;
+    Size.apply();
     if (code) return;
     $("mini").replaceChildren();
     $("tab-text").textContent = "Conectar GitHub";

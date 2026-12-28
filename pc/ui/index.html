@@ -28,6 +28,12 @@
       </div>
       <footer>
         <span id="status" role="status"></span>
+        <span class="sizes" role="group" aria-label="Tamanho da aba">Aba
+          <button data-size="tab:line">Linha</button><button data-size="tab:small">Pequena</button><button data-size="tab:normal">Grande</button>
+        </span>
+        <span class="sizes" role="group" aria-label="Tamanho do painel">Painel
+          <button data-size="panel:small">Menor</button><button data-size="panel:normal">Normal</button>
+        </span>
         <button id="settings" title="Trocar conta" aria-label="Trocar conta">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 20 3M16 7l3 3"/></svg>
         </button>
@@ -79,6 +85,7 @@
   </main>
   <script src="stats.js"></script>
   <script src="setup.js"></script>
+  <script src="size.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

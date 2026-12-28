@@ -6,6 +6,7 @@ mod island;
 mod login;
 
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
+use std::sync::Mutex;
 use std::time::Duration;
 use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::TrayIconBuilder;
@@ -18,6 +19,7 @@ struct Ui {
     pinned: AtomicBool,
     /// Escondida pelo menu da bandeja.
     hidden: AtomicBool,
+    layout: Mutex<geometry::Layout>,
 }
 
 /// O item "Mostrar aba" do menu, para ele acompanhar o botão de esconder.
@@ -38,6 +40,11 @@ fn hide_tab(app: AppHandle) {
 #[tauri::command]
 fn set_pinned(pinned: bool, ui: State<Ui>) {
     ui.pinned.store(pinned, Relaxed);
+}
+
+#[tauri::command]
+fn set_layout(tab: (f64, f64), panel: (f64, f64), ui: State<Ui>) {
+    *ui.layout.lock().unwrap() = geometry::Layout { tab, panel };
 }
 
 #[tauri::command]
@@ -77,7 +84,7 @@ fn place(win: &WebviewWindow) -> tauri::Result<()> {
     Ok(())
 }
 
-fn cursor_over(win: &WebviewWindow, open: bool) -> tauri::Result<bool> {
+fn cursor_over(win: &WebviewWindow, size: (f64, f64)) -> tauri::Result<bool> {
     let cursor = win.cursor_position()?;
     let origin = win.outer_position()?;
     Ok(geometry::hit(
@@ -85,7 +92,7 @@ fn cursor_over(win: &WebviewWindow, open: bool) -> tauri::Result<bool> {
         (origin.x as f64, origin.y as f64),
         win.outer_size()?.width as f64,
         win.scale_factor()?,
-        open,
+        size,
     ))
 }
 
@@ -105,7 +112,9 @@ fn watch_cursor(app: AppHandle) {
             let _ = win.emit("away", away);
             let _ = win.emit("open", island.open);
         }
-        let over = cursor_over(&win, island.open).unwrap_or(false);
+        let layout = *ui.layout.lock().unwrap();
+        let size = if island.open { layout.panel } else { layout.tab };
+        let over = cursor_over(&win, size).unwrap_or(false);
         if island.step(over, ui.pinned.load(Relaxed), away) {
             let _ = win.emit("open", island.open);
         }
@@ -191,7 +200,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             github::fetch_contributions, github::connect,
             login::login_available, login::start_login, login::open_login_page, login::finish_login, login::cancel_login,
-            set_pinned, hide_tab, open_profile, open_token_page
+            set_pinned, set_layout, hide_tab, open_profile, open_token_page
         ])
         .setup(|app| {
             let handle = app.handle().clone();

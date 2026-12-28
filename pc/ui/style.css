@@ -1,6 +1,6 @@
-/* As medidas da aba e do painel precisam bater com pc/src-tauri/src/geometry.rs */
+/* As medidas da aba e o zoom do painel vêm de size.js, conforme a escolha da pessoa. */
 :root {
-  --tab-w: 196px; --tab-h: 30px;
+  --tab-w: 92px; --tab-h: 20px; --zoom: 1;
   --open-w: 633px; --open-h: 222px;
   --bg: #0b0d0c; --text: #f1f5f2; --dim: #9aa69e;
   --l0: #1f2522; --l1: #0e4d2b; --l2: #0b7a3b; --l3: #22b14c; --l4: #3be467;
@@ -15,8 +15,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--l4); outlin
 .island {
   position: absolute; top: 0; left: 50%; transform: translateX(-50%);
   width: var(--tab-w); height: var(--tab-h);
-  background: linear-gradient(to bottom, var(--bg) 62%, #0a5c2c 100%) top / 100% var(--open-h) no-repeat var(--bg);
-  border-radius: 0 0 14px 14px;
+  background: linear-gradient(to bottom, var(--bg) 62%, #0a5c2c 100%) top / 100% calc(var(--open-h) * var(--zoom)) no-repeat var(--bg);
+  border-radius: 0 0 10px 10px;
   transition: width .32s cubic-bezier(.2, .9, .25, 1), height .32s cubic-bezier(.2, .9, .25, 1), border-radius .32s, transform .25s;
 }
 /* Cantos côncavos que "colam" a aba na borda da tela */
@@ -24,16 +24,23 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--l4); outlin
 .island::before, .island::after { content: ""; position: absolute; top: 0; width: 14px; height: 12px; }
 .island::before { right: calc(100% - 2px); background: radial-gradient(circle at 0 100%, transparent 11.5px, var(--bg) 12px); }
 .island::after { left: calc(100% - 2px); background: radial-gradient(circle at 100% 100%, transparent 11.5px, var(--bg) 12px); }
-.open .island { width: var(--open-w); height: var(--open-h); border-radius: 0 0 24px 24px; }
+.open .island { width: calc(var(--open-w) * var(--zoom)); height: calc(var(--open-h) * var(--zoom)); border-radius: 0 0 24px 24px; }
 .away .island { transform: translate(-50%, -110%); }
 
 .tab { position: absolute; inset: 0 0 auto; height: var(--tab-h); display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 12px; font-weight: 600; transition: opacity .15s .12s; white-space: nowrap; }
 .open .tab { opacity: 0; transition-delay: 0s; }
 .mini { display: flex; gap: 3px; }
+/* Pequena: só os quadradinhos da semana. Linha: um traço verde na borda da tela. */
+[data-tab="small"] #tab-text, [data-tab="line"] .tab { display: none; }
+[data-tab="small"] .mini i { width: 6px; height: 6px; }
+[data-tab="ask"] .tab { font-size: 11px; }
+[data-tab="normal"] .island { border-radius: 0 0 14px 14px; }
+[data-tab="line"]:not(.open) .island { background: var(--l3); border-radius: 0 0 4px 4px; }
+[data-tab="line"]:not(.open) .island::before, [data-tab="line"]:not(.open) .island::after { display: none; }
 .mini:empty { display: none; }
 .mini i { width: 8px; height: 8px; }
 
-.panel { position: absolute; top: 0; left: 50%; width: var(--open-w); height: var(--open-h); margin-left: calc(var(--open-w) / -2); padding: 14px 26px 10px; opacity: 0; visibility: hidden; transition: opacity .1s, visibility 0s .1s; }
+.panel { zoom: var(--zoom); position: absolute; top: 0; left: 50%; width: var(--open-w); height: var(--open-h); margin-left: calc(var(--open-w) / -2); padding: 14px 26px 10px; opacity: 0; visibility: hidden; transition: opacity .1s, visibility 0s .1s; }
 .island { overflow: visible; }
 .open .panel { opacity: 1; visibility: visible; transition: opacity .2s .14s; }
 
@@ -56,6 +63,11 @@ i.l3 { background: var(--l3) !important; } i.l4 { background: var(--l4) !importa
 .legend i { width: 9px; height: 9px; }
 footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 11px; color: #c3d6ca; min-height: 18px; gap: 12px; }
 footer #status { flex: 1; }
+footer svg, .hide-tab svg { display: block; }
+.sizes { display: flex; align-items: center; gap: 2px; white-space: nowrap; }
+.sizes button { padding: 1px 6px; border-radius: 6px; }
+.sizes button:first-of-type { margin-left: 4px; }
+.sizes [aria-pressed="true"] { background: #ffffff24; color: var(--text); opacity: 1; }
 footer button { opacity: .8; } footer button:hover { opacity: 1; }
 
 .setup h1 { font-size: 16px; font-weight: 600; margin-top: 6px; }
