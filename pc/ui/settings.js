@@ -4,6 +4,7 @@ const Settings = (() => {
     $("account").textContent = `Conectado como ${data ? data.login : "ninguém"}`;
     $("board").hidden = true;
     $("settings").hidden = false;
+    Size.apply();
   }
 
   // Quem abre a aba de novo espera ver o quadro, não as configurações.

@@ -9,7 +9,7 @@ pub struct Layout {
 
 impl Default for Layout {
     fn default() -> Self {
-        Self { tab: (92.0, 20.0), panel: (633.0, 222.0) }
+        Self { tab: (92.0, 20.0), panel: (634.0, 222.0) }
     }
 }
 

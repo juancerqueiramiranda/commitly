@@ -2,9 +2,10 @@
 // que precisa delas para saber quando o mouse está em cima.
 const Size = (() => {
   const KEY = "commitly-tamanho";
-  const PANEL = [633, 222];
+  // Larguras pares: centralizadas, elas caem em pixels inteiros e as emendas não borram.
+  const PANEL = [634, 222];
   const TABS = { line: [72, 5], small: [92, 20], normal: [196, 30], ask: [150, 22] };
-  const PANELS = { small: 0.8, normal: 1 };
+  const PANELS = { small: 508 / 634, normal: 1 };
   const choice = { tab: "small", panel: "normal" };
 
   try {
@@ -12,6 +13,13 @@ const Size = (() => {
     if (saved.tab !== "ask" && TABS[saved.tab]) choice.tab = saved.tab;
     if (PANELS[saved.panel]) choice.panel = saved.panel;
   } catch { localStorage.removeItem(KEY); }
+
+  // Leva o destaque de vidro até a opção escolhida. Escondido, o botão não tem medida.
+  function slide(button) {
+    if (!button.offsetWidth) return;
+    button.parentElement.style.setProperty("--x", button.offsetLeft + "px");
+    button.parentElement.style.setProperty("--w", button.offsetWidth + "px");
+  }
 
   function apply() {
     // Na entrada a aba precisa de espaço para o aviso e o código.
@@ -27,6 +35,7 @@ const Size = (() => {
     for (const b of document.querySelectorAll("[data-size]")) {
       const [part, value] = b.dataset.size.split(":");
       b.setAttribute("aria-pressed", choice[part] === value);
+      if (choice[part] === value) slide(b);
     }
   }
 
