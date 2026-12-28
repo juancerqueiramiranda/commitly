@@ -1,0 +1,89 @@
+# Monta o instalador em um Windows do GitHub e testa se ele instala, abre e fecha a aba.
+# Na main, publica em Releases quando a versão em pc/src-tauri/tauri.conf.json ainda não saiu.
+# O botão do site baixa sempre a versão mais recente.
+
+name: Instalador do Windows
+
+on:
+  push:
+    branches: [main]
+    paths: [pc/**, core/**, tests/**, package.json, .github/workflows/windows.yml]
+  pull_request:
+    paths: [pc/**, core/**, tests/**, package.json, .github/workflows/windows.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Montar e testar
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: pc/src-tauri -> target
+      - run: npm ci
+      - name: Testar os cálculos
+        run: npm test
+      - name: Testar o app
+        run: |
+          npm run sync
+          cargo test --locked --manifest-path pc/src-tauri/Cargo.toml
+      - name: Gerar o instalador
+        run: npm run build:pc
+      - name: Preparar o arquivo
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $exe = Get-ChildItem pc/src-tauri/target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
+          if (-not $exe) { throw "Instalador não encontrado" }
+          New-Item -ItemType Directory -Force saida | Out-Null
+          Copy-Item $exe.FullName saida/Commitly-Setup.exe
+      - name: Instalar, abrir e desinstalar de verdade
+        shell: pwsh
+        run: ./pc/installer/smoke-test.ps1 -Setup saida/Commitly-Setup.exe -Shots telas
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Commitly-Setup
+          path: saida/Commitly-Setup.exe
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: telas-do-teste
+          path: telas
+
+  release:
+    name: Publicar
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Commitly-Setup
+      - name: Publicar a versão, se for nova
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="v$(jq -r .version pc/src-tauri/tauri.conf.json)"
+          if gh release view "$version" >/dev/null 2>&1; then
+            echo "::notice::A versão $version já saiu. Para publicar outra, aumente o número em tauri.conf.json."
+            exit 0
+          fi
+          gh release create "$version" Commitly-Setup.exe --target "$GITHUB_SHA" --latest \
+            --title "Commitly ${version#v}" --notes-file pc/installer/release-notes.md

@@ -16,9 +16,9 @@ Ainda não funciona no Mac.
 Contribuições em repositórios privados só entram se a opção de mostrá-las estiver ligada no seu perfil do GitHub.
 
 ## 2. Windows
-1. Baixe o [Commitly-Setup.exe](https://getcommitly.vercel.app/Commitly-Setup.exe) e abra. Ele não tem assinatura digital, então o Windows pode avisar: **Mais informações > Executar assim mesmo**.
-2. Cole a chave no painel que se abre.
-3. Passe o mouse na aba para abrir. O ícone perto do relógio tem: mostrar/esconder, iniciar com o Windows, atualizar, trocar chave e sair.
+1. Baixe o [Commitly-Setup.exe](https://github.com/juancerqueiramiranda/commitly/releases/latest/download/Commitly-Setup.exe) e abra. Ele não tem assinatura digital, então o Windows pode avisar: **Mais informações > Executar assim mesmo**.
+2. Cole a chave no painel que se abre. Ele fecha sozinho depois de alguns segundos; passe o mouse na aba para abrir de novo.
+3. A seta no canto do painel esconde a aba. O ícone perto do relógio traz ela de volta e tem: iniciar com o Windows, atualizar, trocar conta e sair.
 
 Atualiza a cada 15 minutos e some quando há algo em tela cheia.
 
@@ -33,6 +33,8 @@ O iOS decide quando atualizar; o widget pede a cada 30 minutos.
 
 ## Desenvolver
 - `npm install`, `npm test`
-- `npm run dev` abre no PC; `npm run build:pc` gera o instalador (precisa de Rust). Para publicar, copie-o para `site/public/Commitly-Setup.exe`.
+- `npm run dev` abre no PC; `npm run build:pc` gera o instalador (precisa de Rust).
+- Para publicar uma versão, aumente o número em `pc/src-tauri/tauri.conf.json` e envie para a `main`. O GitHub monta, testa e publica em Releases ([receita](.github/workflows/windows.yml)).
+- `node pc/installer/build-art.mjs` redesenha as imagens do instalador.
 - `npm run build:iphone` regenera `iphone/Commitly.js` a partir de `widget.src.js` e `core/stats.js`.
 - A página fica em `site/`: `cd site && npm install && npm run dev`. Cada envio para a `main` publica de novo na Vercel.
