@@ -2,20 +2,37 @@
 
 mod geometry;
 mod github;
+mod island;
+mod login;
 
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::time::Duration;
 use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::TrayIconBuilder;
-use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, State, WebviewWindow};
+use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, State, WebviewWindow, WindowEvent, Wry};
 use tauri_plugin_autostart::ManagerExt;
 
 #[derive(Default)]
 struct Ui {
-    /// Mantém o painel aberto enquanto a tela de chave está visível.
+    /// Segura o painel aberto sem o mouse: apresentação rápida ou digitação da chave.
     pinned: AtomicBool,
     /// Escondida pelo menu da bandeja.
     hidden: AtomicBool,
+}
+
+/// O item "Mostrar aba" do menu, para ele acompanhar o botão de esconder.
+struct ShowItem(CheckMenuItem<Wry>);
+
+fn set_hidden(app: &AppHandle, hidden: bool) {
+    app.state::<Ui>().hidden.store(hidden, Relaxed);
+    if let Some(item) = app.try_state::<ShowItem>() {
+        let _ = item.0.set_checked(!hidden);
+    }
+}
+
+#[tauri::command]
+fn hide_tab(app: AppHandle) {
+    set_hidden(&app, true);
 }
 
 #[tauri::command]
@@ -77,24 +94,20 @@ fn cursor_over(win: &WebviewWindow, open: bool) -> tauri::Result<bool> {
 fn watch_cursor(app: AppHandle) {
     let Some(win) = app.get_webview_window("main") else { return };
     let ui = app.state::<Ui>();
-    let (mut open, mut away) = (false, false);
+    let mut island = island::Island::default();
+    let mut away = false;
     let mut clickable = None;
-    let mut misses = 0;
     for tick in 0u64.. {
         if tick % 16 == 0 {
             let _ = place(&win);
             away = ui.hidden.load(Relaxed) || fullscreen_app();
             // Reenviado sempre: a página pode ter carregado depois do primeiro aviso.
             let _ = win.emit("away", away);
-            let _ = win.emit("open", open);
+            let _ = win.emit("open", island.open);
         }
-        let over = cursor_over(&win, open).unwrap_or(false);
-        // Uma saída rápida (~200 ms) não fecha o painel.
-        misses = if over { 0 } else { misses + 1 };
-        let want = !away && (ui.pinned.load(Relaxed) || over || (open && misses < 4));
-        if want != open {
-            open = want;
-            let _ = win.emit("open", open);
+        let over = cursor_over(&win, island.open).unwrap_or(false);
+        if island.step(over, ui.pinned.load(Relaxed), away) {
+            let _ = win.emit("open", island.open);
         }
         if clickable != Some(over && !away) {
             clickable = Some(over && !away);
@@ -125,10 +138,11 @@ fn tray(app: &AppHandle) -> tauri::Result<()> {
         &auto,
         &PredefinedMenuItem::separator(app)?,
         &MenuItem::with_id(app, "refresh", "Atualizar agora", true, None::<&str>)?,
-        &MenuItem::with_id(app, "settings", "Trocar chave", true, None::<&str>)?,
+        &MenuItem::with_id(app, "settings", "Trocar conta", true, None::<&str>)?,
         &PredefinedMenuItem::separator(app)?,
         &MenuItem::with_id(app, "quit", "Sair", true, None::<&str>)?,
     ])?;
+    app.manage(ShowItem(show.clone()));
     let mut builder = TrayIconBuilder::new().tooltip("Commitly").menu(&menu);
     if let Some(icon) = app.default_window_icon() {
         builder = builder.icon(icon.clone());
@@ -137,7 +151,7 @@ fn tray(app: &AppHandle) -> tauri::Result<()> {
         .on_menu_event(move |app, event| match event.id.as_ref() {
             "show" => {
                 let visible = show.is_checked().unwrap_or(true);
-                app.state::<Ui>().hidden.store(!visible, Relaxed);
+                set_hidden(app, !visible);
             }
             "auto" => {
                 let launch = app.autolaunch();
@@ -146,9 +160,8 @@ fn tray(app: &AppHandle) -> tauri::Result<()> {
             }
             "quit" => app.exit(0),
             "settings" => {
-                // A tela de chave precisa da aba visível.
-                app.state::<Ui>().hidden.store(false, Relaxed);
-                let _ = show.set_checked(true);
+                // A tela de entrada precisa da aba visível.
+                set_hidden(app, false);
                 let _ = app.emit("settings", ());
             }
             id => {
@@ -161,11 +174,23 @@ fn tray(app: &AppHandle) -> tauri::Result<()> {
 
 fn main() {
     tauri::Builder::default()
-        .plugin(tauri_plugin_single_instance::init(|_, _, _| {}))
+        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
+            // Abrir o Commitly de novo traz a aba escondida de volta.
+            set_hidden(app, false);
+        }))
         .plugin(tauri_plugin_autostart::Builder::new().build())
         .manage(Ui::default())
+        .manage(login::Login::default())
+        .on_window_event(|win, event| {
+            // Clicou em outro programa: a tela de chave não segue presa por cima dele.
+            if let WindowEvent::Focused(false) = event {
+                win.state::<Ui>().pinned.store(false, Relaxed);
+            }
+        })
         .invoke_handler(tauri::generate_handler![
-            github::fetch_contributions, github::connect, set_pinned, open_profile, open_token_page
+            github::fetch_contributions, github::connect,
+            login::login_available, login::start_login, login::open_login_page, login::finish_login, login::cancel_login,
+            set_pinned, hide_tab, open_profile, open_token_page
         ])
         .setup(|app| {
             let handle = app.handle().clone();

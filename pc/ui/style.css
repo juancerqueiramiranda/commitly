@@ -53,11 +53,19 @@ i.l3 { background: var(--l3) !important; } i.l4 { background: var(--l4) !importa
 .facts { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
 .legend { display: flex; align-items: center; gap: 3px; font-size: 11px; color: var(--dim); }
 .legend i { width: 9px; height: 9px; }
-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 11px; color: #c3d6ca; min-height: 18px; }
+footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 11px; color: #c3d6ca; min-height: 18px; gap: 12px; }
+footer #status { flex: 1; }
 footer button { opacity: .8; } footer button:hover { opacity: 1; }
 
 .setup h1 { font-size: 16px; font-weight: 600; margin-top: 6px; }
 .setup p { margin-top: 6px; color: var(--dim); max-width: 520px; }
+.setup-head { display: flex; justify-content: space-between; align-items: center; }
+.setup [data-for] { display: none; }
+.setup[data-step="login"] [data-for="login"], .setup[data-step="code"] [data-for="code"], .setup[data-step="key"] [data-for="key"] { display: block; }
+.hide-tab { opacity: .8; } .hide-tab:hover { opacity: 1; }
+.code-row { align-items: center; }
+#code { font: 600 26px/36px Consolas, monospace; letter-spacing: 3px; user-select: text; }
+.secondary { background: var(--l0); border: 1px solid #36403a; border-radius: 8px; padding: 6px 14px; }
 .row { display: flex; gap: 10px; margin-top: 14px; }
 .setup input { flex: 1; font: inherit; color: var(--text); background: var(--l0); border: 1px solid #36403a; border-radius: 8px; padding: 8px 12px; user-select: text; }
 .primary { background: var(--l4); color: #04210e; font-weight: 600; border-radius: 8px; padding: 8px 18px; }

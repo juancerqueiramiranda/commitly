@@ -28,27 +28,57 @@
       </div>
       <footer>
         <span id="status" role="status"></span>
-        <button id="settings" title="Trocar chave" aria-label="Trocar chave">
+        <button id="settings" title="Trocar conta" aria-label="Trocar conta">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 20 3M16 7l3 3"/></svg>
+        </button>
+        <button type="button" class="hide-tab" title="Esconder a aba. Ela volta pelo ícone perto do relógio." aria-label="Esconder a aba">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6M5 4h14"/></svg>
         </button>
       </footer>
     </section>
 
-    <form class="panel setup" id="setup" hidden>
-      <h1>Conecte seu GitHub</h1>
-      <p>Crie uma chave sem nenhuma permissão extra e cole aqui. Ela fica guardada no Gerenciador de Credenciais do Windows.</p>
-      <div class="row">
-        <input id="token" type="password" placeholder="github_pat_…" aria-label="Chave do GitHub" autocomplete="off" spellcheck="false" required>
-        <button class="primary" id="connect">Conectar</button>
+    <section class="panel setup" id="setup" data-step="key" hidden>
+      <div class="setup-head">
+        <h1>Conecte seu GitHub</h1>
+        <button type="button" class="hide-tab" title="Esconder a aba. Ela volta pelo ícone perto do relógio." aria-label="Esconder a aba">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6M5 4h14"/></svg>
+        </button>
       </div>
+
+      <div data-for="login">
+        <p>O GitHub abre no navegador e pede um código. O Commitly só lê os dados do seu perfil.</p>
+        <div class="row"><button type="button" class="primary" id="login">Entrar com o GitHub</button></div>
+      </div>
+
+      <div data-for="code">
+        <p>Digite este código na página do GitHub que se abriu. Ele também fica na aba.</p>
+        <div class="row code-row">
+          <output id="code"></output>
+          <button type="button" class="secondary" id="copy-code">Copiar</button>
+        </div>
+      </div>
+
+      <form data-for="key" id="key-form">
+        <p>Crie uma chave sem marcar nenhuma permissão e cole aqui. Ela fica no Gerenciador de Credenciais do Windows.</p>
+        <div class="row">
+          <input id="token" type="password" placeholder="github_pat_…" aria-label="Chave do GitHub" autocomplete="off" spellcheck="false" required>
+          <button class="primary" id="connect">Conectar</button>
+        </div>
+      </form>
+
       <p class="error" id="setup-error" role="alert"></p>
       <div class="row links">
-        <button type="button" id="create-token">Criar chave no GitHub</button>
+        <button type="button" id="create-token" data-for="key">Criar chave no GitHub</button>
+        <button type="button" id="use-key" data-for="login">Usar uma chave</button>
+        <button type="button" id="use-login" data-for="key" hidden>Entrar pelo navegador</button>
+        <button type="button" id="reopen" data-for="code">Abrir a página de novo</button>
+        <button type="button" id="cancel-login" data-for="code">Cancelar</button>
         <button type="button" id="cancel">Voltar</button>
       </div>
-    </form>
+    </section>
   </main>
   <script src="stats.js"></script>
+  <script src="setup.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

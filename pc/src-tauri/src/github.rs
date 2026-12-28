@@ -9,13 +9,16 @@ fn entry() -> Result<keyring::Entry, String> {
     keyring::Entry::new("Commitly", "github").map_err(|_| "storage".into())
 }
 
-async fn query(token: &str) -> Result<Value, String> {
-    let client = reqwest::Client::builder()
+pub fn client() -> Result<reqwest::Client, String> {
+    reqwest::Client::builder()
         .timeout(std::time::Duration::from_secs(20))
         .user_agent("commitly-widget")
         .build()
-        .map_err(|_| "other")?;
-    let res = client
+        .map_err(|_| "other".into())
+}
+
+async fn query(token: &str) -> Result<Value, String> {
+    let res = client()?
         .post("https://api.github.com/graphql")
         .bearer_auth(token)
         .json(&serde_json::json!({ "query": QUERY }))
@@ -40,9 +43,13 @@ pub async fn fetch_contributions() -> Result<Value, String> {
 }
 
 /// Só guarda a chave depois que o GitHub a aceita.
+pub async fn save_and_fetch(token: &str) -> Result<Value, String> {
+    let data = query(token).await?;
+    entry()?.set_password(token).map_err(|_| "storage")?;
+    Ok(data)
+}
+
 #[tauri::command]
 pub async fn connect(token: String) -> Result<Value, String> {
-    let data = query(&token).await?;
-    entry()?.set_password(&token).map_err(|_| "storage")?;
-    Ok(data)
+    save_and_fetch(&token).await
 }

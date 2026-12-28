@@ -1,6 +1,4 @@
-const { invoke } = window.__TAURI__.core;
-const { listen } = window.__TAURI__.event;
-const $ = (id) => document.getElementById(id);
+// Quadro de contribuições. A tela de entrada fica em setup.js, carregado antes.
 const CACHE = "commitly-dados";
 const REFRESH_MS = 15 * 60 * 1000;
 const nf = new Intl.NumberFormat("pt-BR");
@@ -38,19 +36,9 @@ function render() {
   }));
 }
 
-function showSetup(error = "") {
-  $("board").hidden = true;
-  $("setup").hidden = false;
-  $("setup-error").textContent = error;
-  $("cancel").hidden = !data;
-  invoke("set_pinned", { pinned: true });
-}
-
 function showBoard() {
   $("setup").hidden = true;
   $("board").hidden = false;
-  $("token").value = "";
-  invoke("set_pinned", { pinned: false });
 }
 
 function accept(json) {
@@ -68,9 +56,11 @@ function setStatus(at, problem) {
 
 const MESSAGES = {
   offline: "Sem conexão com o GitHub.",
-  unauthorized: "O GitHub recusou essa chave. Ela pode ter expirado; crie outra.",
+  unauthorized: "O GitHub recusou o acesso. Ele pode ter expirado; conecte de novo.",
   other: "O GitHub não respondeu como esperado.",
   storage: "O Windows não deixou acessar a chave guardada.",
+  login_expired: "O código venceu. Peça outro.",
+  login_denied: "A entrada foi cancelada no GitHub.",
 };
 
 async function refresh() {
@@ -78,8 +68,12 @@ async function refresh() {
     accept(await invoke("fetch_contributions"));
     if ($("setup").hidden) showBoard();
   } catch (e) {
-    if (e === "no_token") return showSetup();
-    if (e === "unauthorized") return showSetup(MESSAGES.unauthorized);
+    if (e === "no_token") {
+      // Já na tela de entrada: não apaga o que a pessoa está fazendo.
+      if ($("setup").hidden) await Setup.show();
+      return Setup.welcome();
+    }
+    if (e === "unauthorized") return Setup.show(MESSAGES.unauthorized);
     const msg = MESSAGES[e] || MESSAGES.other;
     if (data) setStatus(JSON.parse(localStorage.getItem(CACHE)).at, msg);
     else {
@@ -92,31 +86,16 @@ async function refresh() {
   }
 }
 
-$("setup").addEventListener("submit", async (ev) => {
-  ev.preventDefault();
-  $("connect").disabled = true;
-  $("connect").textContent = "Conectando…";
-  $("setup-error").textContent = "";
-  try {
-    accept(await invoke("connect", { token: $("token").value.trim() }));
-    showBoard();
-  } catch (e) {
-    $("setup-error").textContent = MESSAGES[e] || MESSAGES.other;
-  }
-  $("connect").disabled = false;
-  $("connect").textContent = "Conectar";
-});
 $("avatar").addEventListener("load", () => { $("avatar").hidden = false; });
 $("avatar").addEventListener("error", () => { $("avatar").hidden = true; });
-$("create-token").addEventListener("click", () => invoke("open_token_page"));
-$("cancel").addEventListener("click", showBoard);
-$("settings").addEventListener("click", () => showSetup());
+$("settings").addEventListener("click", () => Setup.show());
+for (const b of document.querySelectorAll(".hide-tab")) b.addEventListener("click", () => invoke("hide_tab"));
 $("profile").addEventListener("click", () => data && invoke("open_profile", { login: data.login }));
 
 listen("open", (e) => document.body.classList.toggle("open", e.payload));
 listen("away", (e) => document.body.classList.toggle("away", e.payload));
 listen("refresh", refresh);
-listen("settings", () => showSetup());
+listen("settings", () => { Setup.show(); Setup.peek(); });
 
 try {
   const saved = JSON.parse(localStorage.getItem(CACHE));

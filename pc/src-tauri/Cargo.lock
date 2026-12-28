@@ -480,7 +480,7 @@ dependencies = [
 
 [[package]]
 name = "commitly"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "keyring",
  "opener",
@@ -490,6 +490,7 @@ dependencies = [
  "tauri-build",
  "tauri-plugin-autostart",
  "tauri-plugin-single-instance",
+ "tokio",
  "windows-sys 0.59.0",
 ]
 
