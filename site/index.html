@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Commitly: seu ano no GitHub no topo da tela</title>
+  <meta name="description" content="Suas contribuições do GitHub no topo da tela do Windows e em um widget do iPhone.">
+  <meta property="og:title" content="Commitly">
+  <meta property="og:description" content="Suas contribuições do GitHub no topo da tela do Windows e em um widget do iPhone.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#3be467">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+</head>
+<body>
+  <aside class="island" id="island" aria-label="Demonstração do Commitly">
+    <button class="tab" id="tab" aria-expanded="false" aria-controls="panel" aria-label="Abrir ou fechar a aba de demonstração">
+      <span class="cells mini" id="mini"></span>
+      <span id="tab-text">Commitly</span>
+    </button>
+    <div class="panel" id="panel">
+      <div class="panel-top">
+        <span class="who"><img src="/icon.svg" alt="" width="26" height="26"><span id="name"></span></span>
+        <span class="dim" id="total"></span>
+      </div>
+      <div class="year">
+        <div class="months" id="months"></div>
+        <div class="cells grid" id="grid"></div>
+      </div>
+      <div class="facts">
+        <span id="streak"></span>
+        <span id="record"></span>
+        <span class="cells legend">Menos <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> Mais</span>
+      </div>
+      <p class="sample">Dados de exemplo. No app, entram os seus.</p>
+    </div>
+  </aside>
+
+  <main>
+    <section class="hero">
+      <p class="hint"><span class="with-mouse">Passe o mouse na aba aqui em cima</span><span class="with-touch">Toque na aba aqui em cima</span></p>
+      <h1>Seu ano no GitHub, colado no topo da tela</h1>
+      <p class="lead">O Commitly é uma aba que fica no alto do Windows. Ela mostra há quantos dias você não para e abre o ano inteiro quando o mouse passa. No iPhone, ele é um widget.</p>
+      <div class="actions">
+        <a class="button" href="#instalar">Ver como instalar</a>
+        <a class="link" href="https://github.com/juancerqueiramiranda/commitly">Código no GitHub</a>
+      </div>
+    </section>
+
+    <section class="phone">
+      <div class="phone-text">
+        <h2>O mesmo quadro na Tela de Início</h2>
+        <p>O widget médio mostra os últimos cinco meses, a sequência atual e o recorde do ano. Tocar nele abre o seu perfil.</p>
+        <p>Ele roda no Scriptable, um app grátis da App Store.</p>
+      </div>
+      <figure>
+        <div class="widget">
+          <div class="widget-row"><b id="widget-name"></b><span class="dim" id="widget-total"></span></div>
+          <div class="cells widget-grid" id="widget-grid"></div>
+          <div class="widget-row"><span id="widget-streak"></span><span id="widget-record"></span></div>
+        </div>
+        <figcaption>Widget médio, com dados de exemplo</figcaption>
+      </figure>
+    </section>
+
+    <section class="install" id="instalar">
+      <h2>Instalar</h2>
+      <div class="key">
+        <h3>Antes, crie sua chave</h3>
+        <p>No GitHub, <a href="https://github.com/settings/personal-access-tokens/new">crie uma chave de acesso</a> sem marcar nenhuma permissão. Ela serve só para ler as suas contribuições e começa com <code>github_pat_</code>.</p>
+      </div>
+      <div class="platforms">
+        <div>
+          <h3>iPhone</h3>
+          <ol>
+            <li>Instale o <a href="https://apps.apple.com/app/scriptable/id1405459188">Scriptable</a>.</li>
+            <li>Copie o código, crie um script chamado Commitly e cole.
+              <div class="copy"><button class="button small" id="copy">Copiar código</button> <a href="https://github.com/juancerqueiramiranda/commitly/blob/main/iphone/Commitly.js">Ver o arquivo</a></div>
+              <p class="copy-status" id="copy-status" role="status"></p>
+            </li>
+            <li>Rode o script e cole a chave.</li>
+            <li>Adicione um widget médio do Scriptable à Tela de Início e escolha o script Commitly.</li>
+          </ol>
+        </div>
+        <div>
+          <h3>Windows</h3>
+          <p class="notice">O instalador ainda não foi publicado. Quando sair, estará na <a href="https://github.com/juancerqueiramiranda/commitly/releases">página de versões</a>.</p>
+          <ol>
+            <li>Baixe e abra o instalador. Como ele não tem assinatura digital, o Windows pode avisar: escolha Mais informações e depois Executar assim mesmo.</li>
+            <li>Cole a chave no painel que se abre.</li>
+            <li>Pronto. A aba inicia junto com o Windows, e dá para desligar isso no ícone perto do relógio.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="questions">
+      <h2>Perguntas</h2>
+      <dl>
+        <div><dt>Funciona no Mac?</dt><dd>Ainda não. Por enquanto, só Windows e iPhone.</dd></div>
+        <div><dt>Onde fica a minha chave?</dt><dd>No próprio aparelho: no Gerenciador de Credenciais do Windows ou no Keychain do iPhone. O Commitly fala direto com o GitHub, sem servidor no meio.</dd></div>
+        <div><dt>A aba atrapalha jogos e vídeos?</dt><dd>Não. Ela some quando há algo em tela cheia.</dd></div>
+        <div><dt>De quanto em quanto tempo atualiza?</dt><dd>A cada 15 minutos no Windows. No iPhone o pedido é a cada 30 minutos, mas quem decide a hora é o iOS.</dd></div>
+        <div><dt>Repositórios privados contam?</dt><dd>Só se a opção de mostrar contribuições privadas estiver ligada no seu perfil do GitHub.</dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>Commitly</span>
+    <a href="https://github.com/juancerqueiramiranda/commitly">GitHub</a>
+  </footer>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

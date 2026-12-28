@@ -1,0 +1,72 @@
+/* Medidas e cores iguais às de pc/ui/style.css, para a demonstração ser fiel ao app. */
+.island, .widget {
+  --text-on: #f1f5f2; --dim: #9aa69e;
+  --l0: #1f2522; --l1: #0e4d2b; --l2: #0b7a3b; --l3: #22b14c; --l4: #3be467;
+  color: var(--text-on); font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+.dim { color: var(--dim); }
+.cells i { border-radius: 2px; background: var(--l0); }
+.cells i.l1 { background: var(--l1); }
+.cells i.l2 { background: var(--l2); }
+.cells i.l3 { background: var(--l3); }
+.cells i.l4 { background: var(--l4); }
+
+.island {
+  --open-w: min(633px, calc(100vw - 28px)); --open-h: 222px;
+  position: fixed; z-index: 10; top: 0; left: 50%; transform: translateX(-50%);
+  width: 196px; height: 30px; font-size: 13px; line-height: 1.3;
+  background: linear-gradient(to bottom, var(--tab) 62%, var(--deep) 100%) top / 100% var(--open-h) no-repeat var(--tab);
+  border-radius: 0 0 14px 14px;
+  transition: width .32s cubic-bezier(.2, .9, .25, 1), height .32s cubic-bezier(.2, .9, .25, 1), border-radius .32s;
+}
+.island::before, .island::after { content: ""; position: absolute; top: 0; width: 12px; height: 12px; }
+.island::before { right: calc(100% - .5px); background: radial-gradient(circle at 0 100%, transparent 11.5px, var(--tab) 12px); }
+.island::after { left: calc(100% - .5px); background: radial-gradient(circle at 100% 100%, transparent 11.5px, var(--tab) 12px); }
+.island.open { width: var(--open-w); height: var(--open-h); border-radius: 0 0 24px 24px; }
+
+.tab {
+  position: absolute; z-index: 1; inset: 0 0 auto; width: 100%; height: 30px; padding: 0; border: 0;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  font: 600 12px/1 inherit; font-family: inherit; color: inherit; background: none; white-space: nowrap; cursor: pointer;
+}
+.tab::after { content: ""; position: absolute; inset: 0 -14px -14px; }
+.open .tab::after { display: none; }
+.tab > span { transition: opacity .15s .12s; }
+.open .tab > span { opacity: 0; transition-delay: 0s; }
+.tab:focus-visible { outline-color: var(--l4); outline-offset: -3px; border-radius: 0 0 14px 14px; }
+.mini { display: flex; gap: 3px; }
+.mini i { width: 8px; height: 8px; }
+
+.panel {
+  position: absolute; top: 0; left: 50%; width: var(--open-w); height: var(--open-h); transform: translateX(-50%);
+  padding: 14px 26px 10px; opacity: 0; visibility: hidden; transition: opacity .1s, visibility 0s .1s;
+}
+.open .panel { opacity: 1; visibility: visible; transition: opacity .2s .14s; }
+.panel-top { display: flex; justify-content: space-between; align-items: center; height: 28px; gap: 12px; }
+.who { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+/* Em telas estreitas, sobra à vista a parte mais recente do ano. */
+.year { display: flex; flex-direction: column; align-items: flex-end; overflow: hidden; margin-top: 8px; }
+.year > * { width: 581px; flex: none; }
+.months { position: relative; height: 16px; font-size: 11px; color: var(--dim); }
+.months span { position: absolute; }
+.grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 9px); grid-auto-columns: 9px; gap: 2px; margin-top: 3px; }
+.facts { display: flex; align-items: center; gap: 18px; margin-top: 12px; white-space: nowrap; }
+.legend { display: flex; align-items: center; gap: 3px; margin-left: auto; font-size: 11px; color: var(--dim); }
+.legend i { width: 9px; height: 9px; }
+.sample { margin-top: 9px; font-size: 11px; color: #c3d6ca; }
+
+.widget {
+  width: 338px; height: 158px; padding: 14px 18px; border-radius: 24px;
+  display: flex; flex-direction: column; justify-content: space-between; font-size: 12px; line-height: 1.3;
+  background: linear-gradient(to bottom, var(--tab) 62%, var(--deep));
+}
+.widget-row { display: flex; justify-content: space-between; align-items: center; }
+.widget-row b { font-size: 14px; font-weight: 600; }
+.widget-grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 10px); grid-auto-columns: 10px; gap: 2.5px; justify-content: center; }
+
+@media (max-width: 560px) {
+  .panel { padding-inline: 18px; }
+  .panel-top { font-size: 12px; }
+  .legend { display: none; }
+  .facts { justify-content: space-between; }
+}

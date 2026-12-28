@@ -1,0 +1,33 @@
+:root {
+  --field: #3be467;
+  --deep: #0a5c2c;
+  --ink: #04210e;
+  --paper: #f2fbf4;
+  --tab: #0b0d0c;
+  --gutter: clamp(20px, 5vw, 72px);
+  --display: "Funnel Display Variable", system-ui, sans-serif;
+  --text: "Funnel Sans Variable", system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; }
+body { font: 1.0625rem/1.6 var(--text); color: var(--ink); background: var(--paper); }
+h1, h2, h3 { font-family: var(--display); line-height: 1.05; text-wrap: balance; }
+h2 { font-size: clamp(2rem, 4.5vw, 3.5rem); font-weight: 700; letter-spacing: -.025em; }
+h3 { font-size: 1.5rem; font-weight: 650; letter-spacing: -.01em; }
+a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+code { font-size: .95em; background: #d6f3dd; padding: .1em .35em; border-radius: 4px; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+.button {
+  display: inline-block; padding: 14px 24px; border: 0; border-radius: 10px; cursor: pointer;
+  font: 600 1.0625rem/1.2 var(--text); color: #fff; background: var(--ink); text-decoration: none;
+}
+.button:hover { background: var(--deep); }
+.button:focus-visible { outline-color: var(--ink); }
+.button.small { padding: 10px 16px; font-size: 1rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition-duration: .01s !important; transition-delay: 0s !important; }
+}
