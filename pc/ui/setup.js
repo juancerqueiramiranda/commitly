@@ -32,6 +32,7 @@ const Setup = (() => {
 
   async function show(error = "") {
     $("board").hidden = true;
+    $("settings").hidden = true;
     $("setup").hidden = false;
     Size.apply();
     if (code) return;

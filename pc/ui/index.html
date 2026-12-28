@@ -15,7 +15,7 @@
     <section class="panel" id="board" hidden>
       <header>
         <button class="who" id="profile" title="Abrir perfil no GitHub">
-          <img id="avatar" alt="" width="26" height="26" hidden>
+          <img id="avatar" alt="" width="28" height="28" hidden>
           <span id="name"></span>
         </button>
         <span class="total" id="total"></span>
@@ -24,27 +24,39 @@
       <div class="grid" id="grid"></div>
       <div class="facts">
         <span id="streak"></span>
-        <span id="status" role="status"></span>
         <span class="legend">Menos <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> Mais</span>
       </div>
       <footer>
-        <span class="sizes" role="group" aria-label="Tamanho da aba fechada">Aba fechada
-          <button data-size="tab:line">Linha</button><button data-size="tab:small">Pequena</button><button data-size="tab:normal">Grande</button>
-        </span>
-        <span class="sizes" role="group" aria-label="Tamanho com o mouse em cima">Com o mouse
-          <button data-size="panel:small">Menor</button><button data-size="panel:normal">Normal</button>
-        </span>
-        <span class="actions">
-          <button id="settings">Trocar conta</button>
-          <button type="button" class="hide-tab" title="A aba volta pelo ícone perto do relógio, ou abrindo o Commitly de novo.">Esconder</button>
-        </span>
+        <span id="status" role="status"></span>
+        <button class="icon" id="open-settings" data-tip="Configurações" aria-label="Configurações"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button>
+        <button class="icon switch-account" data-tip="Trocar conta" aria-label="Trocar conta"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 20c0-4 3-6 7-6 1 0 2 .1 2.800.4M15 17h6M18.500 14.500 21 17l-2.500 2.500"/></svg></button>
+        <button class="icon hide-tab" data-tip="Esconder a aba" aria-label="Esconder a aba"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16l6-6 6 6M5 5h14"/></svg></button>
       </footer>
+    </section>
+
+    <section class="panel" id="settings" hidden>
+      <header>
+        <h1>Configurações</h1>
+        <button class="glass" id="close-settings">Voltar</button>
+      </header>
+      <div class="setting">
+        <span id="tab-size">Tamanho da aba fechada</span>
+        <span class="sizes" role="group" aria-labelledby="tab-size"><button data-size="tab:line">Linha</button><button data-size="tab:small">Pequena</button><button data-size="tab:normal">Grande</button></span>
+      </div>
+      <div class="setting">
+        <span id="panel-size">Tamanho quando passa o mouse</span>
+        <span class="sizes" role="group" aria-labelledby="panel-size"><button data-size="panel:small">Menor</button><button data-size="panel:normal">Normal</button></span>
+      </div>
+      <div class="setting">
+        <span id="account"></span>
+        <button class="glass switch-account">Trocar conta</button>
+      </div>
     </section>
 
     <section class="panel setup" id="setup" data-step="key" hidden>
       <div class="setup-head">
         <h1>Conecte seu GitHub</h1>
-        <button type="button" class="hide-tab" title="A aba volta pelo ícone perto do relógio, ou abrindo o Commitly de novo.">Esconder</button>
+        <button type="button" class="icon hide-tab" data-tip="Esconder a aba" aria-label="Esconder a aba"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16l6-6 6 6M5 5h14"/></svg></button>
       </div>
 
       <div data-for="login">
@@ -81,6 +93,7 @@
   </main>
   <script src="stats.js"></script>
   <script src="setup.js"></script>
+  <script src="settings.js"></script>
   <script src="size.js"></script>
   <script src="app.js"></script>
 </body>

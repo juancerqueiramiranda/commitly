@@ -38,6 +38,7 @@ function render() {
 
 function showBoard() {
   $("setup").hidden = true;
+  $("settings").hidden = true;
   $("board").hidden = false;
   Size.apply();
 }
@@ -55,14 +56,7 @@ function setStatus(at, problem = "") {
   const time = date.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
   const today = date.toDateString() === new Date().toDateString();
   const when = today ? time : `${date.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}, ${time}`;
-  showStatus(problem ? `${problem} Dados de ${when}.` : `Atualizado: ${when}`, problem);
-}
-
-// O aviso de problema é mais longo e ocupa o lugar da legenda.
-function showStatus(text, problem) {
-  $("status").textContent = text;
-  $("status").title = text;
-  document.querySelector(".legend").hidden = !!problem;
+  $("status").textContent = problem ? `${problem} Dados de ${when}.` : `Atualizado: ${when}`;
 }
 
 const MESSAGES = {
@@ -90,7 +84,7 @@ async function refresh() {
     else {
       $("tab-text").textContent = "Sem dados";
       $("name").textContent = "Sem dados ainda";
-      showStatus(msg + " Nova tentativa em 1 minuto.", msg);
+      $("status").textContent = msg + " Nova tentativa em 1 minuto.";
       showBoard();
       setTimeout(refresh, 60_000);
     }
@@ -99,11 +93,13 @@ async function refresh() {
 
 $("avatar").addEventListener("load", () => { $("avatar").hidden = false; });
 $("avatar").addEventListener("error", () => { $("avatar").hidden = true; });
-$("settings").addEventListener("click", () => Setup.show());
 for (const b of document.querySelectorAll(".hide-tab")) b.addEventListener("click", () => invoke("hide_tab"));
 $("profile").addEventListener("click", () => data && invoke("open_profile", { login: data.login }));
 
-listen("open", (e) => document.body.classList.toggle("open", e.payload));
+listen("open", (e) => {
+  document.body.classList.toggle("open", e.payload);
+  if (!e.payload) Settings.close();
+});
 listen("away", (e) => document.body.classList.toggle("away", e.payload));
 listen("refresh", refresh);
 listen("settings", () => { Setup.show(); Setup.peek(); });

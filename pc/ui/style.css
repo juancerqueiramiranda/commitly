@@ -25,6 +25,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--l4); outlin
 .island::before { right: calc(100% - 2px); background: radial-gradient(circle at 0 100%, transparent 11.5px, var(--bg) 12px); }
 .island::after { left: calc(100% - 2px); background: radial-gradient(circle at 100% 100%, transparent 11.5px, var(--bg) 12px); }
 .open .island { width: calc(var(--open-w) * var(--zoom)); height: calc(var(--open-h) * var(--zoom)); border-radius: 0 0 24px 24px; }
+/* Reflexo de vidro no contorno. Em cima não há: ali o painel se funde com a borda da tela. */
+.panel::before { content: ""; position: absolute; inset: 0; border-radius: 0 0 24px 24px; pointer-events: none; box-shadow: inset 0 -1px 0 #9dffbe73, inset 0 -14px 22px -14px #9dffbe4d; }
 .away .island { transform: translate(-50%, -110%); }
 
 .tab { position: absolute; inset: 0 0 auto; height: var(--tab-h); display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 12px; font-weight: 600; transition: opacity .15s .12s; white-space: nowrap; }
@@ -58,25 +60,32 @@ i.l1 { background: var(--l1) !important; } i.l2 { background: var(--l2) !importa
 i.l3 { background: var(--l3) !important; } i.l4 { background: var(--l4) !important; }
 .grid i:hover { outline: 1px solid var(--text); }
 
-.facts { display: flex; justify-content: space-between; align-items: center; gap: 12px; white-space: nowrap; margin-top: 12px; }
+.facts { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; white-space: nowrap; }
 .legend { display: flex; align-items: center; gap: 3px; font-size: 11px; color: var(--dim); }
 .legend i { width: 9px; height: 9px; }
-footer { display: flex; align-items: center; gap: 8px; margin-top: 7px; font-size: 11px; color: #c3d6ca; white-space: nowrap; }
-#status { font-size: 11px; color: #c3d6ca; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.actions { display: flex; gap: 12px; margin-left: auto; }
-/* Cada tamanho em sua caixa: um vale para a aba fechada, o outro para quando ela abre. */
-.sizes { display: flex; align-items: center; padding: 2px 3px 2px 8px; border: 1px solid #ffffff2e; border-radius: 9px; }
-.sizes button { padding: 1px 5px; border-radius: 6px; }
-.sizes button:first-of-type { margin-left: 4px; }
-.sizes [aria-pressed="true"] { background: #ffffff24; color: var(--text); opacity: 1; }
-footer button { opacity: .8; } footer button:hover { opacity: 1; }
+footer { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+#status { flex: 1; min-width: 0; font-size: 11px; color: #c3d6ca; }
 
-.setup h1 { font-size: 16px; font-weight: 600; margin-top: 6px; }
+/* Vidro: brilho em cima, borda clara e fundo translúcido sobre o próprio painel. */
+.icon, .glass, .sizes { background: #ffffff1f; border-radius: 10px; box-shadow: inset 0 1px 0 #ffffff66, inset 0 0 0 1px #ffffff1f; }
+.icon { position: relative; display: grid; place-items: center; width: 28px; height: 24px; }
+.glass { padding: 3px 12px; font-size: 12px; }
+.icon:hover, .glass:hover { background: #ffffff3d; }
+.icon::after { content: attr(data-tip); position: absolute; right: 0; bottom: calc(100% + 5px); padding: 3px 8px; border-radius: 7px; background: #f1f5f2; color: #0b0d0c; font-size: 11px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .1s; }
+.setup .icon::after { bottom: auto; top: calc(100% + 5px); }
+.icon:hover::after, .icon:focus-visible::after { opacity: 1; }
+
+.panel h1 { font-size: 16px; font-weight: 600; }
+.setting { display: flex; justify-content: space-between; align-items: center; min-height: 28px; margin-top: 14px; }
+.sizes { display: flex; padding: 2px; font-size: 12px; }
+.sizes button { padding: 2px 12px; border-radius: 8px; color: #dbe8df; }
+.sizes [aria-pressed="true"] { background: linear-gradient(#ffffff59, #ffffff2b); box-shadow: inset 0 1px 0 #ffffff99, 0 1px 3px #0000004d; color: var(--text); }
+
+.setup h1 { margin-top: 6px; }
 .setup p { margin-top: 6px; color: var(--dim); max-width: 520px; }
 .setup-head { display: flex; justify-content: space-between; align-items: center; }
 .setup [data-for] { display: none; }
 .setup[data-step="login"] [data-for="login"], .setup[data-step="code"] [data-for="code"], .setup[data-step="key"] [data-for="key"] { display: block; }
-.hide-tab { opacity: .8; } .hide-tab:hover { opacity: 1; }
 .code-row { align-items: center; }
 #code { font: 600 26px/36px Consolas, monospace; letter-spacing: 3px; user-select: text; }
 .secondary { background: var(--l0); border: 1px solid #36403a; border-radius: 8px; padding: 6px 14px; }
