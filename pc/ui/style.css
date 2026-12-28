@@ -30,6 +30,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--l4); outlin
 .tab { position: absolute; inset: 0 0 auto; height: var(--tab-h); display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 12px; font-weight: 600; transition: opacity .15s .12s; white-space: nowrap; }
 .open .tab { opacity: 0; transition-delay: 0s; }
 .mini { display: flex; gap: 3px; }
+.mini:empty { display: none; }
 .mini i { width: 8px; height: 8px; }
 
 .panel { position: absolute; top: 0; left: 50%; width: var(--open-w); height: var(--open-h); margin-left: calc(var(--open-w) / -2); padding: 14px 26px 10px; opacity: 0; visibility: hidden; transition: opacity .1s, visibility 0s .1s; }
