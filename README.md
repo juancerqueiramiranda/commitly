@@ -2,6 +2,10 @@
 
 Suas contribuições do GitHub no topo da tela do Windows e em um widget do iPhone.
 
+**Veja como é: [getcommitly.vercel.app](https://getcommitly.vercel.app)**
+
+Ainda não funciona no Mac.
+
 ## 1. Criar a chave
 1. Abra https://github.com/settings/personal-access-tokens/new
 2. Dê um nome, escolha a validade e **não marque nenhuma permissão**.
@@ -29,3 +33,4 @@ O iOS decide quando atualizar; o widget pede a cada 30 minutos.
 - `npm install`, `npm test`
 - `npm run dev` abre no PC; `npm run build:pc` gera o instalador (precisa de Rust).
 - `npm run build:iphone` regenera `iphone/Commitly.js` a partir de `widget.src.js` e `core/stats.js`.
+- A página fica em `site/`: `cd site && npm install && npm run dev`. Cada envio para a `main` publica de novo na Vercel.
