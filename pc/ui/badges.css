@@ -1,41 +1,23 @@
 /* Chama da sequência e coroa do recorde. O app e o site usam este mesmo arquivo (npm run sync). */
-.streaks { display: flex; align-items: center; gap: 18px; }
-.badge { display: flex; align-items: center; gap: 6px; }
-.badge svg { width: 20px; height: 20px; margin: -3px 0; flex: none; overflow: visible; }
+.streaks { display: flex; align-items: center; gap: 20px; }
+.badge { display: flex; align-items: center; gap: 7px; }
+/* A chama é desenhada por flame.js. A folga em volta é o brilho dela. */
+.flame { width: 28px; height: 32px; margin: -11px -4px -6px; flex: none; }
+/* Sem sequência, só a brasa: cinza e parada. */
+.flame.out { filter: grayscale(1) brightness(.5); }
 
-.flame path { transform-box: fill-box; transform-origin: 50% 100%; }
-/* Só anima com o painel aberto: fechado, não gasta processador. */
-.open .flame .outer { animation: flame-outer 1.1s ease-in-out infinite; }
-.open .flame .middle { animation: flame-middle .85s ease-in-out infinite; }
-.open .flame .core { animation: flame-core .65s ease-in-out infinite; }
-.flame circle { opacity: 0; }
-.open .flame circle { animation: spark 1.7s ease-out infinite; }
-.open .flame circle + circle { animation-duration: 2.3s; animation-delay: .9s; }
-/* Sem sequência, a chama fica apagada. */
-.flame.out path { animation: none !important; fill: #3a443e; }
-.flame.out .middle, .flame.out .core, .flame.out circle { display: none; }
+.crown { width: 23px; height: 20px; margin: -3px 0; flex: none; overflow: visible; }
+/* Uma luz atravessa a coroa, e cada pedra acende na hora em que ela passa. */
+.light { transform: translateX(0) skewX(-18deg); }
+.open .light { animation: light 4.2s cubic-bezier(.45, 0, .4, 1) infinite; }
+.open .gem { animation: gem 4.2s ease-out infinite; }
+.open .gem:nth-of-type(2) { animation-delay: .1s; }
+.open .gem:nth-of-type(3) { animation-delay: .24s; }
+.open .gem:nth-of-type(4) { animation-delay: .38s; }
+.open .gem:nth-of-type(5) { animation-delay: 0s; }
+.open .gem:nth-of-type(6) { animation-delay: .24s; }
+.open .gem:nth-of-type(7) { animation-delay: .46s; }
+@keyframes light { 0%, 8% { transform: translateX(0) skewX(-18deg); } 32%, 100% { transform: translateX(74px) skewX(-18deg); } }
+@keyframes gem { 0%, 12% { filter: none; } 18% { filter: brightness(1.75) drop-shadow(0 0 2.5px #4dff93); } 50%, 100% { filter: none; } }
 
-@keyframes flame-outer {
-  0%, 100% { d: path("M12 22.500C7 22.5 4 19 4 14.800C4 11 6.6 9.5 7 6C8.7 7 9.8 8.4 10.2 10C11.6 7.8 12.2 4.8 11 1.500C16.2 4 20 9.3 20 14.800C20 19 17 22.5 12 22.500Z"); transform: none; }
-  30% { d: path("M12 22.500C7 22.5 4 19 4 14.800C4 11.6 5.8 10.2 5.6 7.400C7.8 8 9.4 9.2 10 10.800C12 8.6 13.6 5.4 13.2 2.400C17 5.4 20 9.8 20 14.800C20 19 17 22.5 12 22.500Z"); transform: skewX(-3deg) scaleY(1.03); }
-  65% { d: path("M12 22.500C7 22.5 4 19 4 14.800C4 10.6 7 8.8 7.8 5C9.2 6.4 10 7.8 10.2 9.400C11 7.2 10.8 4 9.4 .600C15.4 3.2 20 8.8 20 14.800C20 19 17 22.5 12 22.500Z"); transform: skewX(4deg) scaleY(.96); }
-}
-@keyframes flame-middle {
-  0%, 100% { d: path("M12 22C8.8 22 6.8 19.8 6.8 17C6.8 14 9.6 12.4 11.2 8.500C14.4 10.8 17.2 13.6 17.2 17C17.2 19.8 15.2 22 12 22Z"); }
-  45% { d: path("M12 22C8.8 22 6.8 19.8 6.8 17C6.8 14.6 9.8 13.2 13 9.400C15 11.8 17.2 14 17.2 17C17.2 19.8 15.2 22 12 22Z"); }
-  75% { d: path("M12 22C8.8 22 6.8 19.8 6.8 17C6.8 13.4 9 11.4 10 7.400C13.8 10 17.2 13.2 17.2 17C17.2 19.8 15.2 22 12 22Z"); }
-}
-@keyframes flame-core { 0%, 100% { transform: none; } 40% { transform: scale(.86, 1.14); } 70% { transform: scale(1.08, .86); } }
-@keyframes spark { 0%, 35% { opacity: 0; transform: none; } 45% { opacity: 1; } 100% { opacity: 0; transform: translate(2px, -9px); } }
-
-/* As pedras acendem uma depois da outra, e um brilho em cruz passa pela do meio. */
-.open .crown .gem { animation: gem 2.8s ease-in-out infinite; }
-.open .crown .gem:nth-of-type(2) { animation-delay: .22s; }
-.open .crown .gem:nth-of-type(3) { animation-delay: .44s; }
-.crown .glint { opacity: 0; transform-box: fill-box; transform-origin: center; }
-.open .crown .glint { animation: glint 2.8s ease-in-out infinite .22s; }
-.open .crown .glint + .glint { animation-delay: .62s; }
-@keyframes gem { 0%, 45%, 100% { fill: #12a548; filter: none; } 20% { fill: #74ffa4; filter: drop-shadow(0 0 2px #3be467); } }
-@keyframes glint { 0%, 6%, 42%, 100% { opacity: 0; transform: scale(.2) rotate(-30deg); } 22% { opacity: 1; transform: scale(1) rotate(15deg); } }
-
-@media (prefers-reduced-motion: reduce) { .flame *, .crown * { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .crown * { animation: none !important; } }

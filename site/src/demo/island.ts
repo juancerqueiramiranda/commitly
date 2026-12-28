@@ -1,3 +1,4 @@
+import Flame from "@flame";
 import { byId } from "./render";
 
 const CLOSE_DELAY = 200;
@@ -11,6 +12,7 @@ export type CloseIsland = () => void;
 export function setupIsland(): CloseIsland {
   const island = byId("island");
   const tab = byId("tab");
+  const flame = Flame.create(byId("flame"));
   let closing: number | undefined;
   let touched = false;
   let lastPointer = "";
@@ -19,6 +21,7 @@ export function setupIsland(): CloseIsland {
 
   const setOpen = (open: boolean) => {
     window.clearTimeout(closing);
+    if (open !== island.classList.contains("open")) flame.run(open);
     island.classList.toggle("open", open);
     tab.setAttribute("aria-expanded", String(open));
   };

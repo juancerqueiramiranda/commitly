@@ -7,6 +7,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@stats": `${root}core/stats.js`,
+      "@flame": `${root}core/flame.js`,
       "@badges": `${root}core/badges.css`,
     },
   },
@@ -15,9 +16,11 @@ export default defineConfig({
     {
       // O núcleo é um script comum, usado também pelo app e pelo widget.
       // Aqui a exportação no formato do Node dá lugar à que o site entende.
-      name: "export-stats",
-      transform: (code, id) =>
-        id.endsWith("/core/stats.js") ? { code: code.replace(/^if \(typeof module.*$/m, "export default Stats;"), map: null } : null,
+      name: "export-core",
+      transform: (code, id) => {
+        const name = id.endsWith("/core/stats.js") ? "Stats" : id.endsWith("/core/flame.js") ? "Flame" : null;
+        return name ? { code: code.replace(/^if \(typeof module.*$/m, `export default ${name};`), map: null } : null;
+      },
     },
   ],
 });

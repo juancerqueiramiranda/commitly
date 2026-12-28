@@ -24,4 +24,11 @@ declare module "@stats" {
 declare module "@fontsource-variable/funnel-display";
 declare module "@fontsource-variable/funnel-sans";
 
+declare module "@flame" {
+  const Flame: {
+    create(canvas: HTMLElement): { run(on: boolean): void };
+  };
+  export default Flame;
+}
+
 declare module "@badges";

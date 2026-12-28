@@ -4,6 +4,7 @@ const REFRESH_MS = 15 * 60 * 1000;
 const nf = new Intl.NumberFormat("pt-BR");
 const plural = (n, one, many) => `${nf.format(n)} ${n === 1 ? one : many}`;
 
+const flame = Flame.create($("flame"));
 let data = null;
 
 function cell(day) {
@@ -100,6 +101,7 @@ $("profile").addEventListener("click", () => data && invoke("open_profile", { lo
 
 listen("open", (e) => {
   document.body.classList.toggle("open", e.payload);
+  flame.run(e.payload);
   if (!e.payload) Settings.close();
 });
 listen("away", (e) => document.body.classList.toggle("away", e.payload));
