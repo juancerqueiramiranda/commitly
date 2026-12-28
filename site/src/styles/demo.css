@@ -78,6 +78,6 @@
 @media (max-width: 360px) {
   .streaks { font-size: 11px; }
   .badge { gap: 3px; }
-  .badge .crown { width: 16px; height: 14px; }
+  .badge .crown { width: 17px; height: 15px; }
   .badge .flame { width: 20px; height: 23px; }
 }

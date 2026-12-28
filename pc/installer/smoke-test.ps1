@@ -70,14 +70,16 @@ try {
     $win = [Native]::FindWindow([NullString]::Value, "Commitly")
   }
   if ($win -eq [IntPtr]::Zero) { throw "A janela não apareceu" }
-  # A janela nasce no meio da tela e vai para o topo logo depois.
+  # A janela nasce no meio da tela e vai para o topo quando o WebView2 termina de abrir.
+  # Na primeira vez isso leva uns 7 segundos nesta máquina, e às vezes passa de 10.
   $rect = [Native+Rect]::new()
-  for ($i = 0; $i -lt 50; $i++) {
-    [void][Native]::GetWindowRect($win, [ref]$rect)
-    if ($rect.Top -eq 0) { break }
+  $clock = [System.Diagnostics.Stopwatch]::StartNew()
+  do {
     Start-Sleep -Milliseconds 200
-  }
-  if ($rect.Top -ne 0) { throw "A janela não foi para o topo da tela: $($rect.Top)" }
+    [void][Native]::GetWindowRect($win, [ref]$rect)
+  } while ($rect.Top -ne 0 -and $clock.Elapsed.TotalSeconds -lt 40)
+  if ($rect.Top -ne 0) { (Save-Screen "falha").Dispose(); throw "A janela não foi para o topo da tela: $($rect.Top)" }
+  Write-Host ("foi para o topo em {0:n1} s" -f $clock.Elapsed.TotalSeconds)
   Write-Host "janela: $($rect.Left),$($rect.Top) a $($rect.Right),$($rect.Bottom)"
   $scale = ($rect.Right - $rect.Left) / 680
   # Entre o texto e a borda direita: sem letras, só o fundo do painel.

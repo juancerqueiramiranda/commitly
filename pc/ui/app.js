@@ -1,10 +1,7 @@
 // Quadro de contribuições. A tela de entrada fica em setup.js, carregado antes.
 const CACHE = "commitly-dados";
 const REFRESH_MS = 15 * 60 * 1000;
-const nf = new Intl.NumberFormat("pt-BR");
-const plural = (n, one, many) => `${nf.format(n)} ${n === 1 ? one : many}`;
 
-const flame = Flame.create($("flame"));
 let data = null;
 
 function cell(day) {
@@ -21,9 +18,8 @@ function render() {
   if ($("avatar").src !== data.avatar) $("avatar").src = data.avatar;
   $("total").innerHTML = "<b></b> no último ano";
   $("total").firstChild.textContent = plural(data.total, "contribuição", "contribuições");
-  $("streak").textContent = `Sequência: ${plural(data.current, "dia", "dias")}`;
+  Streak.show(data.login, data.current);
   $("record").textContent = `Recorde do ano: ${plural(data.longest, "dia", "dias")}`;
-  $("flame").classList.toggle("out", data.current === 0);
   $("months").replaceChildren(...Stats.months(data.weeks).map((m) => {
     const s = document.createElement("span");
     s.style.left = m.week * 11 + "px";
@@ -101,7 +97,7 @@ $("profile").addEventListener("click", () => data && invoke("open_profile", { lo
 
 listen("open", (e) => {
   document.body.classList.toggle("open", e.payload);
-  flame.run(e.payload);
+  Streak.open(e.payload);
   if (!e.payload) Settings.close();
 });
 listen("away", (e) => document.body.classList.toggle("away", e.payload));
