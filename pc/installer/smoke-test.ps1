@@ -70,9 +70,14 @@ try {
     $win = [Native]::FindWindow([NullString]::Value, "Commitly")
   }
   if ($win -eq [IntPtr]::Zero) { throw "A janela não apareceu" }
-  Start-Sleep 1
+  # A janela nasce no meio da tela e vai para o topo logo depois.
   $rect = [Native+Rect]::new()
-  [void][Native]::GetWindowRect($win, [ref]$rect)
+  for ($i = 0; $i -lt 50; $i++) {
+    [void][Native]::GetWindowRect($win, [ref]$rect)
+    if ($rect.Top -eq 0) { break }
+    Start-Sleep -Milliseconds 200
+  }
+  if ($rect.Top -ne 0) { throw "A janela não foi para o topo da tela: $($rect.Top)" }
   Write-Host "janela: $($rect.Left),$($rect.Top) a $($rect.Right),$($rect.Bottom)"
   $scale = ($rect.Right - $rect.Left) / 680
   # Entre o texto e a borda direita: sem letras, só o fundo do painel.
