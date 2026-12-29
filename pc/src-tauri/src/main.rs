@@ -2,6 +2,7 @@
 
 mod geometry;
 mod github;
+mod hover;
 mod island;
 mod login;
 
@@ -96,6 +97,10 @@ fn cursor_over(win: &WebviewWindow, size: (f64, f64)) -> tauri::Result<bool> {
     ))
 }
 
+/// Leituras depois da entrada do mouse em que o navegador é avisado. São duas porque um
+/// último movimento dele pode ainda estar na fila na primeira.
+const RELEASE_AT: [u32; 2] = [1, 4];
+
 /// A janela tem sempre o tamanho do painel aberto. Fora da parte visível ela deixa
 /// o clique passar, então quem percebe o mouse é este laço, e não a página.
 fn watch_cursor(app: AppHandle) {
@@ -104,6 +109,7 @@ fn watch_cursor(app: AppHandle) {
     let mut island = island::Island::default();
     let mut away = false;
     let mut clickable = None;
+    let mut inside = 0u32;
     for tick in 0u64.. {
         if tick % 16 == 0 {
             let _ = place(&win);
@@ -121,6 +127,10 @@ fn watch_cursor(app: AppHandle) {
         if clickable != Some(over && !away) {
             clickable = Some(over && !away);
             let _ = win.set_ignore_cursor_events(!(over && !away));
+        }
+        inside = if over && !away { inside.saturating_add(1) } else { 0 };
+        if RELEASE_AT.contains(&inside) {
+            hover::release_behind(&win);
         }
         std::thread::sleep(Duration::from_millis(60));
     }

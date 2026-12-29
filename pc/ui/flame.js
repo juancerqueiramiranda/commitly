@@ -10,8 +10,9 @@ const Flame = (() => {
   // Cores acesa e apagada: brilho da beirada, corpo em cima, corpo embaixo, miolo em cima e embaixo.
   const LIT = [[158, 255, 190], [64, 226, 116], [17, 160, 74], [226, 255, 236], [160, 250, 190]];
   const OUT = [[122, 136, 128], [84, 97, 90], [56, 67, 61], [126, 140, 132], [100, 113, 106]];
-  const BREAK = 3.4;
   const IGNITE = 1.7;
+  // Largura do espaço da cena, igual à de .flame.stage em badges.css.
+  const STAGE = 144;
 
   const hash = (x, y) => {
     const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
@@ -96,25 +97,13 @@ const Flame = (() => {
     context.fill();
   }
 
-  // Altura, largura, fogo, vento e fumaça em cada instante.
+  // Altura, largura, fogo, vento e inclinação em cada instante.
   function pose(lit, act) {
-    if (!act) return { tall: 1, wide: 1, fire: lit ? 1 : 0, sway: lit ? 1 : 0, lean: 0, smoke: -1, burst: -1 };
+    if (!act) return { tall: 1, wide: 1, fire: lit ? 1 : 0, sway: lit ? 1 : 0, lean: 0, burst: -1 };
     const { age } = act;
 
-    if (act.kind === "break") {
-      // Um sopro deita a chama. Ela luta para voltar, não consegue, e murcha de vez.
-      const blown = bump(age, 0.05, 0.75);
-      const fight = bump(age, 0.62, 1.2);
-      const fall = smooth(span(age, 0.1, 0.6)) * 0.42 + smooth(span(age, 1.05, 1.45)) * 0.32;
-      const back = spring(span(age, 1.95, 3.2), 9);
-      const size = age < 1.95 ? 1 - fall + fight * 0.24 : mix(0.26, 1, back);
-      const tremble = Math.sin(age * 46) * 0.035 * bump(age, 0.6, 1.4);
-      return {
-        tall: size + tremble, wide: age < 1.95 ? 1 - fall * 0.62 + blown * 0.1 - fight * 0.08 : mix(0.54, 1, back),
-        fire: 1 - span(age, 1.15, 1.5), sway: 1 - smooth(span(age, 1.1, 1.5)),
-        lean: blown * 5.5 - bump(age, 0.7, 1.15) * 2, smoke: span(age, 1.3, 3.2), burst: -1,
-      };
-    }
+    // Quem apaga a chama é uma cena de endings.js.
+    if (act.scene) return act.scene.pose(age);
     // Encolhe tremendo, pega impulso e estoura para cima, jogando gotas de fogo.
     const crouch = smooth(span(age, 0, 0.34));
     const jump = spring(span(age, 0.34, 1.55), 15);
@@ -123,58 +112,36 @@ const Flame = (() => {
       tall: age < 0.34 ? 1 - crouch * 0.6 + shiver : mix(0.4, 1, jump),
       wide: age < 0.34 ? 1 + crouch * 0.16 - shiver : mix(1.16, 1, jump),
       fire: span(age, 0.3, 0.4), sway: span(age, 0.34, 0.6) * (1 + bump(age, 0.4, 1.5) * 0.35),
-      lean: 0, smoke: -1, burst: span(age, 0.4, 1.05),
+      lean: 0, burst: span(age, 0.4, 1.05),
     };
   }
 
   const rgb = (c) => `rgb(${c.map(Math.round).join()})`;
 
-  // Fio de fumaça: uma fita só, que sobe ondulando, alarga e some na ponta.
-  function smoke(context, p) {
-    const head = 17 - 22 * smooth(span(p, 0, 0.65));
-    const tail = 17 - 18 * smooth(span(p, 0.4, 1));
-    if (tail - head < 0.5) return;
-    const edge = (side) => Array.from({ length: 17 }, (_, i) => {
-      const k = i / 16;
-      const y = mix(tail, head, k);
-      const wave = Math.sin(y * 0.55 + p * 7) * (0.4 + (17 - y) * 0.11);
-      return [12.6 + wave + side * (0.35 + k * 1.25) * Math.sin(Math.PI * (0.12 + k * 0.8)), y];
-    });
-    const fill = context.createLinearGradient(0, tail, 0, head);
-    const strength = 0.75 * (1 - span(p, 0.7, 1));
-    fill.addColorStop(0, "rgba(190, 206, 196, 0)");
-    fill.addColorStop(0.3, `rgba(190, 206, 196, ${strength})`);
-    fill.addColorStop(1, "rgba(190, 206, 196, 0)");
-    context.fillStyle = fill;
-    context.beginPath();
-    for (const [x, y] of [...edge(-1), ...edge(1).reverse()]) context.lineTo(x, y);
-    context.fill();
+  // As pontas da cena somem aos poucos, para nada parecer cortado.
+  function soften(context, { width, height }) {
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    const mask = context.createLinearGradient(0, 0, width, 0);
+    mask.addColorStop(0, "transparent");
+    mask.addColorStop(0.12, "#000");
+    mask.addColorStop(0.86, "#000");
+    mask.addColorStop(1, "transparent");
+    context.globalCompositeOperation = "destination-in";
+    context.fillStyle = mask;
+    context.fillRect(0, 0, width, height);
+    context.globalCompositeOperation = "source-over";
   }
 
-  function paint(canvas, t, lit = true, act = null) {
-    const context = canvas.getContext("2d");
-    // 28 unidades de largura e 32 de altura: a grade mais a folga para o brilho e a fumaça.
-    const scale = canvas.width / 28;
-    context.setTransform(1, 0, 0, 1, 0, 0);
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    context.setTransform(scale, 0, 0, scale, 2 * scale, canvas.height - 25 * scale);
-
-    const now = pose(lit, act);
-    const [rim, top, low, coreTop, coreLow] = LIT.map((c, i) => rgb(c.map((v, k) => mix(OUT[i][k], v, now.fire))));
+  // O corpo da chama na grade de 24 por 24, já com a transformação da pose. `loose` solta as gotas das pontas.
+  function figure(context, t, now, colors, loose) {
+    const [rim, top, low, coreTop, coreLow] = colors.map(rgb);
     const fade = (from, to, a, b) => {
       const fill = context.createLinearGradient(0, from, 0, to);
       fill.addColorStop(0, a);
       fill.addColorStop(1, b);
       return fill;
     };
-
-    const halo = context.createRadialGradient(12, 14, 3, 12, 14, 11);
-    halo.addColorStop(0, `rgba(59, 228, 103, ${0.24 * now.fire})`);
-    halo.addColorStop(1, "rgba(59, 228, 103, 0)");
-    context.fillStyle = halo;
-    context.fillRect(-2, -7, 28, 32);
-
-    if (now.smoke >= 0) smoke(context, now.smoke);
+    context.save();
 
     // As duas pontas, cada uma no seu tempo. A altura cede quando elas esticam, como se tivesse peso.
     const main = lick(t, 1.15, 5), side = lick(t + 0.4, 0.83, 9);
@@ -184,7 +151,7 @@ const Flame = (() => {
     context.translate(-12, -BASE);
 
     context.fillStyle = top;
-    if (now.sway > 0.6 && act?.kind !== "ignite") {
+    if (now.sway > 0.6 && loose) {
       const tip = 12.8 + bend(1, t, now.sway);
       if (main.loose >= 0) drop(context, tip, -0.6 - main.loose * 4.6, 1.5 * (1 - main.loose) ** 0.8);
       if (side.loose >= 0) drop(context, 6.6 + bend(0.7, t, now.sway) - side.loose, 5.4 - side.loose * 5, 1.1 * (1 - side.loose) ** 0.8);
@@ -216,6 +183,35 @@ const Flame = (() => {
     outline(context, inner, t * 1.17 - 0.16, now.sway * 0.62, 0, 0);
     context.fillStyle = fade(10, 20, coreTop, coreLow);
     context.fill();
+    context.restore();
+  }
+
+  /** A chama acesa em um contexto já posicionado na grade de 24 por 24. */
+  const body = (context, t, now) => figure(context, t, now, LIT, true);
+
+  function paint(canvas, t, lit = true, act = null) {
+    const context = canvas.getContext("2d");
+    // 28 unidades de largura e 32 de altura: a grade mais a folga para o brilho. A cena usa um espaço maior.
+    const scene = act?.scene;
+    const scale = canvas.width / (scene ? STAGE : 28);
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    if (scene) {
+      const zoom = scale * scene.zoom(act.age);
+      context.setTransform(zoom, 0, 0, zoom, canvas.width / 2 - 12 * zoom, canvas.height - 10 * scale - BASE * zoom);
+    } else context.setTransform(scale, 0, 0, scale, 2 * scale, canvas.height - 25 * scale);
+
+    const now = pose(lit, act);
+    const halo = context.createRadialGradient(12, 14, 3, 12, 14, 11);
+    halo.addColorStop(0, `rgba(59, 228, 103, ${0.24 * now.fire})`);
+    halo.addColorStop(1, "rgba(59, 228, 103, 0)");
+    context.fillStyle = halo;
+    context.fillRect(-2, -7, 28, 32);
+
+    figure(context, t, now, LIT.map((c, i) => c.map((v, k) => mix(OUT[i][k], v, now.fire))), !(act && lit));
+    if (!scene) return;
+    scene.front(context, act.age);
+    soften(context, canvas);
   }
 
   // Desenha enquanto ligada. Com o painel fechado ela fica parada e não gasta processador.
@@ -225,20 +221,27 @@ const Flame = (() => {
     let lit = true;
     let act = null;
 
+    const finish = () => {
+      act?.scene?.done?.();
+      act = null;
+    };
     const draw = (ms) => {
       const now = ms / 1000;
       if (act) {
         act.start ??= now;
         act.age = now - act.start;
-        if (still.matches || act.age > (act.kind === "break" ? BREAK : IGNITE)) act = null;
+        if (still.matches || act.age > (act.scene?.length ?? IGNITE)) finish();
       }
+      // A festa do recorde tem paint() próprio: responde se já assumiu o desenho no painel inteiro.
+      const wide = act?.scene?.paint, own = wide?.(now, act.age);
+      canvas.classList.toggle("stage", Boolean(act?.scene && !wide));
       const box = canvas.getBoundingClientRect();
       const width = Math.round(box.width * window.devicePixelRatio);
       const height = Math.round(box.height * window.devicePixelRatio);
-      if (width && height) {
+      if (width && height && !own) {
         if (canvas.width !== width) canvas.width = width;
         if (canvas.height !== height) canvas.height = height;
-        paint(canvas, now, lit, act);
+        paint(canvas, now, lit, wide ? null : act);
       }
       // Apagada ela não se mexe, então não precisa de novos quadros.
       frame = still.matches || (!lit && !act) ? 0 : requestAnimationFrame(draw);
@@ -246,18 +249,26 @@ const Flame = (() => {
     const run = (on) => {
       cancelAnimationFrame(frame);
       frame = on ? requestAnimationFrame(draw) : 0;
-      if (!on) act = null;
+      if (on) return;
+      finish();
+      canvas.classList.remove("stage");
     };
     return {
       run,
-      /** Acende ou apaga, com a animação ou direto. */
-      light(on, animated = false) {
-        act = animated && on !== lit ? { kind: on ? "ignite" : "break", age: 0 } : null;
+      /** Acende ou apaga. `animated` é a cena de endings.js ao apagar, ou `true` ao acender. */
+      light(on, animated = null) {
+        finish();
+        act = animated && on !== lit ? { scene: on ? null : animated, age: 0 } : null;
         lit = on;
+      },
+      /** Uma cena com a chama acesa: a festa do recorde, de party.js. */
+      play(scene) {
+        finish();
+        act = { scene, age: 0 };
       },
     };
   }
 
-  return { create, paint };
+  return { create, paint, body, drop };
 })();
 if (typeof module !== "undefined") module.exports = Flame;

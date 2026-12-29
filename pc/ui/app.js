@@ -18,8 +18,7 @@ function render() {
   if ($("avatar").src !== data.avatar) $("avatar").src = data.avatar;
   $("total").innerHTML = "<b></b> no último ano";
   $("total").firstChild.textContent = plural(data.total, "contribuição", "contribuições");
-  Streak.show(data.login, data.current);
-  $("record").textContent = `Recorde do ano: ${plural(data.longest, "dia", "dias")}`;
+  Streak.show(data.login, data.current, data.longest);
   $("months").replaceChildren(...Stats.months(data.weeks).map((m) => {
     const s = document.createElement("span");
     s.style.left = m.week * 11 + "px";

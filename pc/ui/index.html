@@ -37,6 +37,7 @@
         <button class="icon switch-account" data-tip="Trocar conta" aria-label="Trocar conta"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 20c0-4 3-6 7-6 1 0 2 .1 2.800.4M15 17h6M18.500 14.500 21 17l-2.500 2.500"/></svg></button>
         <button class="icon hide-tab" data-tip="Esconder a aba" aria-label="Esconder a aba"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16l6-6 6 6M5 5h14"/></svg></button>
       </footer>
+      <canvas class="party-stage" id="party" aria-hidden="true" hidden></canvas>
     </section>
 
     <section class="panel" id="settings" hidden>
@@ -82,7 +83,7 @@
       </div>
 
       <form data-for="key" id="key-form">
-        <p>Crie uma chave sem marcar nenhuma permissão e cole aqui. Ela fica no Gerenciador de Credenciais do Windows.</p>
+        <p>Crie uma chave sem marcar nenhuma permissão e cole aqui. Ela pode deixar de fora os repositórios privados.</p>
         <div class="row">
           <input id="token" type="password" placeholder="github_pat_…" aria-label="Chave do GitHub" autocomplete="off" spellcheck="false" required>
           <button class="primary" id="connect">Conectar</button>
@@ -102,9 +103,13 @@
   </main>
   <script src="stats.js"></script>
   <script src="flame.js"></script>
+  <script src="endings.js"></script>
+  <script src="crown.js"></script>
+  <script src="record.js"></script>
   <script src="setup.js"></script>
   <script src="settings.js"></script>
   <script src="size.js"></script>
+  <script src="party.js"></script>
   <script src="streak.js"></script>
   <script src="app.js"></script>
 </body>

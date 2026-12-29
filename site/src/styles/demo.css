@@ -66,6 +66,7 @@
   background: linear-gradient(to bottom, var(--tab) 62%, var(--deep));
 }
 .widget-row { display: flex; justify-content: space-between; align-items: center; }
+.widget-badge { display: flex; align-items: center; gap: 4px; }
 .widget-row b { font-size: 14px; font-weight: 600; }
 .widget-grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 10px); grid-auto-columns: 10px; gap: 2.5px; justify-content: center; }
 

@@ -6,25 +6,52 @@ import { payload } from "./payload.mjs";
 const src = readFileSync(new URL("../iphone/Commitly.js", import.meta.url), "utf8");
 const AsyncFunction = (async () => {}).constructor;
 
-// API do Scriptable simulada: guarda os textos e o tamanho da imagem.
-async function run({ token = "t", status = 200, net = true, cache = null, inWidget = true, family = "medium", counts = Array(371).fill(1) }) {
-  const out = { texts: [], cells: 0, store: { file: cache, token }, alert: null };
+const RENEWED = { access_token: "gho_novo", refresh_token: "ghr_novo" };
+const saved = (token, refresh) => JSON.stringify({ token, refresh });
+
+// API do Scriptable simulada. `valid` são os acessos que o GitHub aceita; `login`, as respostas dele à entrada, em ordem.
+async function run({ access = "t", pending = null, valid = ["t"], net = true, cache = null, inWidget = true, family = "medium", counts = Array(371).fill(1), login = [], taps = [], onSleep = () => {}, locked = false }) {
+  const keys = new Map(Object.entries({ "commitly.github": access, "commitly.login": pending }).filter(([, v]) => v !== null));
+  const out = { texts: [], icons: [], cells: 0, file: cache, keys, alerts: [], opened: [], posts: [], sleeps: [], copied: null };
+  const answers = [...login];
+  const choices = [...taps];
   const stack = () => ({ addText: (s) => (out.texts.push(s), {}), addSpacer() {}, centerAlignContent() {}, addStack: stack,
-    addImage: (i) => (out.image = i, { centerAlignImage() {} }), setPadding() {}, presentMedium: async () => { out.presented = true; } });
+    addImage: (i) => (i.icon ? out.icons.push(i.icon) : out.image = i, { centerAlignImage() {} }), setPadding() {}, presentMedium: async () => { out.presented = true; } });
   const font = new Proxy({}, { get: () => () => ({}) });
   const env = {
     Color: class {}, LinearGradient: class {}, Path: class { addRoundedRect() {} }, Rect: class {}, Font: font,
     Size: class { constructor(w, h) { Object.assign(this, { w, h }); } },
     DrawContext: class { addPath() {} setFillColor() {} fillPath() { out.cells++; } getImage() { return this.size; } },
     ListWidget: class { constructor() { Object.assign(this, stack()); out.widget = this; } },
-    FileManager: { local: () => ({ joinPath: (a, b) => a + b, documentsDirectory: () => "/", readString: () => out.store.file, writeString: (_, s) => { out.store.file = s; } }) },
-    Keychain: { contains: () => out.store.token !== null, get: () => out.store.token, set: (_, v) => { out.store.token = v; } },
-    Request: class { async loadJSON() { if (!net) throw new Error("rede"); this.response = { statusCode: status }; return status === 200 ? payload(counts) : { message: "Bad credentials" }; } },
-    Alert: class { addSecureTextField() {} addAction() {} addCancelAction() {} async presentAlert() { out.alert = this.message; return 0; } textFieldValue() { return " nova "; } },
-    Safari: { open() {} }, URLScheme: { forRunningScript: () => "scriptable:///run" },
+    FileManager: { local: () => ({ joinPath: (a, b) => a + b, documentsDirectory: () => "/", readString: () => out.file, writeString: (_, s) => { out.file = s; } }) },
+    Keychain: { contains: (k) => keys.has(k), get: (k) => { if (!keys.has(k)) throw new Error("vazio"); return keys.get(k); },
+      set: (k, v) => { if (locked) throw new Error("bloqueado"); keys.set(k, v); }, remove: (k) => keys.delete(k) },
+    Request: class {
+      constructor(url) { this.url = url; }
+      async loadJSON() {
+        if (!net) throw new Error("rede");
+        this.response = { statusCode: 200 };
+        if (this.url.endsWith("/graphql")) {
+          if (valid.includes(this.headers.Authorization.slice(7))) return payload(counts);
+          this.response.statusCode = 401;
+          return { message: "Bad credentials" };
+        }
+        out.posts.push(JSON.parse(this.body));
+        const answer = answers.shift();
+        if (answer instanceof Error) throw answer;
+        assert.ok(answer, "pergunta a mais ao GitHub");
+        return answer;
+      }
+    },
+    Data: { fromBase64String: (s) => s }, Image: { fromData: (icon) => ({ icon, size: { width: 40, height: 54 } }) },
+    Alert: class { addAction() {} addCancelAction() {} async presentAlert() { out.alerts.push(this); assert.ok(choices.length, "alerta a mais: " + this.message); return choices.shift(); } },
+    Timer: { schedule: (ms, _, done) => { out.sleeps.push(ms); onSleep(keys); queueMicrotask(done); } },
+    Pasteboard: { copy: (s) => { out.copied = s; } },
+    Safari: { open: (url) => out.opened.push(url) }, URLScheme: { forRunningScript: () => "scriptable:///run" },
     Script: { setWidget: () => { out.set = true; }, complete() {} }, config: { runsInWidget: inWidget, widgetFamily: family },
   };
   await new AsyncFunction(...Object.keys(env), src)(...Object.values(env));
+  out.access = keys.get("commitly.github");
   return out;
 }
 
@@ -34,21 +61,87 @@ test("widget médio cabe na largura e mostra os números", async () => {
   assert.ok(r.texts.includes("371 no último ano")); assert.ok(r.texts.includes("Sequência: 371 dias"));
   assert.equal(r.widget.url, "https://github.com/ana");
 });
+const png = (name) => readFileSync(new URL(`../iphone/icons/${name}.png`, import.meta.url)).toString("base64");
+test("chama acesa com sequência, cinza sem, e a coroa no recorde", async () => {
+  assert.deepEqual((await run({})).icons, [png("chama-acesa"), png("coroa")]);
+  const stopped = await run({ counts: [...Array(369).fill(1), 0, 0], family: "small" });
+  assert.deepEqual(stopped.icons, [png("chama-apagada"), png("coroa")]); assert.ok(stopped.texts.includes("0 dias"));
+});
 test("sem internet usa os dados salvos", async () => {
-  const { store } = await run({});
-  const r = await run({ net: false, cache: store.file });
+  const { file } = await run({});
+  const r = await run({ net: false, cache: file });
   assert.ok(r.texts.includes("Sem conexão")); assert.equal(r.cells, 23 * 7);
 });
 test("sem internet e sem dados avisa", async () => assert.ok((await run({ net: false })).texts.includes("Sem conexão com o GitHub.")));
-test("sem chave o widget pede para tocar", async () => {
-  const r = await run({ token: null }); assert.equal(r.widget.url, "scriptable:///run"); assert.equal(r.alert, null);
+const CODE = { device_code: "d1", user_code: "ABCD-1234", interval: 5, expires_in: 900 };
+const WAIT = { error: "authorization_pending" };
+const inApp = { access: null, inWidget: false, valid: ["gho_novo"] };
+
+test("sem conta o widget pede para tocar e não abre alerta", async () => {
+  const r = await run({ access: null }); assert.equal(r.widget.url, "scriptable:///run"); assert.equal(r.alerts.length, 0);
 });
-test("no app, sem chave, pergunta e guarda", async () => {
-  const r = await run({ token: null, inWidget: false }); assert.ok(r.alert); assert.equal(r.store.token, "nova"); assert.ok(r.presented);
+test("entra com o código, sem client secret", async () => {
+  const r = await run({ ...inApp, login: [CODE, WAIT, RENEWED], taps: [0] });
+  assert.equal(r.alerts[0].title, "ABCD-1234"); assert.equal(r.copied, "ABCD-1234");
+  assert.deepEqual(r.opened, ["https://github.com/login/device"]);
+  assert.equal(r.access, saved("gho_novo", "ghr_novo")); assert.ok(!r.keys.has("commitly.login"));
+  assert.ok(r.posts.every((p) => p.client_id && !("client_secret" in p))); assert.ok(r.texts.includes("371 no último ano"));
 });
-test("chave recusada avisa no widget", async () => {
-  const { store } = await run({});
-  const r = await run({ status: 401, cache: store.file }); assert.ok(r.texts.includes("Chave recusada: toque")); assert.equal(r.widget.url, "scriptable:///run");
+test("volta sem confirmar: mostra o mesmo código de novo", async () => {
+  const r = await run({ ...inApp, login: [CODE, new Error("rede"), WAIT, WAIT, RENEWED], taps: [0, 1] });
+  assert.deepEqual(r.alerts.map((a) => a.title), ["ABCD-1234", "ABCD-1234"]); assert.ok(r.access);
+});
+test("Scriptable fechado no meio: continua com o código guardado", async () => {
+  const pending = JSON.stringify({ device: "d1", code: "ABCD-1234", interval: 5, expires: Date.now() + 6e5 });
+  const r = await run({ ...inApp, pending, login: [RENEWED] }); assert.equal(r.alerts.length, 0); assert.ok(r.access);
+});
+test("GitHub pede mais calma: espera o novo intervalo", async () => {
+  const r = await run({ ...inApp, login: [CODE, { error: "slow_down", interval: 12 }, RENEWED], taps: [0] });
+  assert.deepEqual(r.sleeps, [5000, 12000]);
+});
+test("recusado ou vencido: oferece outro código", async () => {
+  const r = await run({ ...inApp, login: [CODE, { error: "access_denied" }, { ...CODE, user_code: "WXYZ-9876" }], taps: [0, -1] });
+  assert.equal(r.alerts[1].title, "WXYZ-9876"); assert.equal(r.access, undefined); assert.ok(r.presented);
+});
+test("sem internet na entrada avisa", async () => {
+  const r = await run({ ...inApp, net: false, taps: [-1] }); assert.match(r.alerts[0].message, /Sem conexão/);
+});
+test("acesso vencido: o widget renova sozinho e guarda o novo", async () => {
+  const r = await run({ access: saved("velho", "ghr_1"), valid: ["gho_novo"], login: [RENEWED] });
+  assert.equal(r.posts[0].refresh_token, "ghr_1"); assert.ok(!("client_secret" in r.posts[0]));
+  assert.equal(r.access, saved("gho_novo", "ghr_novo")); assert.ok(r.texts.includes("Recorde: 371 dias"));
+});
+test("dois widgets renovando juntos: usa o acesso do outro", async () => {
+  const r = await run({ access: saved("velho", "ghr_1"), valid: ["gho_outro"], login: [{ error: "bad_refresh_token" }],
+    onSleep: (keys) => keys.set("commitly.github", saved("gho_outro", "ghr_outro")) });
+  assert.ok(r.texts.includes("Recorde: 371 dias"));
+});
+test("Keychain bloqueado: não gasta a renovação", async () => {
+  const { file } = await run({});
+  const r = await run({ access: saved("velho", "ghr_1"), valid: [], cache: file, locked: true });
+  assert.equal(r.posts.length, 0); assert.equal(r.access, saved("velho", "ghr_1")); assert.ok(r.texts.includes("Sem conexão"));
+});
+test("renovação recusada pede para entrar de novo", async () => {
+  const { file } = await run({});
+  const r = await run({ access: saved("velho", "ghr_1"), valid: [], cache: file, login: [{ error: "bad_refresh_token" }] });
+  assert.ok(r.texts.includes("Toque para entrar")); assert.equal(r.widget.url, "scriptable:///run");
+});
+test("chave antiga recusada também pede para entrar", async () => {
+  const { file } = await run({});
+  const r = await run({ access: "github_pat_x", cache: file }); assert.ok(r.texts.includes("Toque para entrar"));
+});
+test("chave antiga que ainda vale: no app, oferece a entrada por código e troca", async () => {
+  const r = await run({ access: "github_pat_x", valid: ["github_pat_x", "gho_novo"], inWidget: false, login: [CODE, RENEWED], taps: [0] });
+  assert.match(r.alerts[0].message, /repositórios privados/); assert.equal(r.access, saved("gho_novo", "ghr_novo"));
+});
+test("chave antiga: cancelar mantém a chave, e o widget não pergunta nada", async () => {
+  const r = await run({ access: "github_pat_x", valid: ["github_pat_x"], inWidget: false, login: [CODE], taps: [-1] });
+  assert.equal(r.access, "github_pat_x"); assert.ok(r.texts.includes("371 no último ano"));
+  assert.equal((await run({ access: "github_pat_x", valid: ["github_pat_x"] })).alerts.length, 0);
+});
+test("o Client ID do PC e o do iPhone são iguais", () => {
+  const id = /CLIENT_ID = "(\w+)"/.exec(src)[1];
+  assert.ok(readFileSync(new URL("../pc/src-tauri/src/login.rs", import.meta.url), "utf8").includes(id));
 });
 test("a consulta do PC e a do iPhone são iguais", () => {
   const { QUERY } = createRequire(import.meta.url)("../core/stats.js");

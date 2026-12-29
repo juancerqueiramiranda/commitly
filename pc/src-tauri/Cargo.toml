@@ -1,6 +1,6 @@
 [package]
 name = "commitly"
-version = "0.2.2"
+version = "0.2.3"
 edition = "2021"
 
 [build-dependencies]
@@ -18,7 +18,7 @@ tokio = { version = "1", features = ["sync", "time"] }
 # Fora do Windows (só para testar) o keyring usa um cofre falso, em memória.
 [target.'cfg(windows)'.dependencies]
 keyring = { version = "3", features = ["windows-native"] }
-windows-sys = { version = "0.59", features = ["Win32_UI_Shell"] }
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
 
 [target.'cfg(not(windows))'.dependencies]
 keyring = "3"

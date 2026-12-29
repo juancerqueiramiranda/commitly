@@ -18,24 +18,18 @@ Contribuições em repositórios privados só entram se a opção de mostrá-las
 Atualiza a cada 15 minutos e some quando há algo em tela cheia.
 
 ## 2. iPhone
-Antes, crie uma chave:
-1. Abra https://github.com/settings/personal-access-tokens/new
-2. Dê um nome, escolha a validade e **não marque nenhuma permissão**.
-3. Gere e copie a chave (`github_pat_…`). Quando ela vencer, o widget pede outra.
-
-Depois, o widget:
 1. Instale o **Scriptable** (App Store, grátis).
 2. Crie um script novo, chame de `Commitly` e cole todo o conteúdo de [`iphone/Commitly.js`](https://github.com/juancerqueiramiranda/commitly/blob/main/iphone/Commitly.js) (o GitHub tem um botão de copiar no topo do arquivo).
-3. Toque em ▶ e cole a chave.
+3. Toque em ▶ e em **Copiar e abrir o GitHub**. Cole o código na página, confirme e volte para o Scriptable.
 4. Na Tela de Início: segure o fundo > Editar > Adicionar Widget > Scriptable > tamanho **médio**.
 5. Segure o widget > Editar Widget > em *Script* escolha `Commitly`.
 
-O iOS decide quando atualizar; o widget pede a cada 30 minutos.
+O iOS decide quando atualizar; o widget pede a cada 30 minutos. O acesso se renova sozinho. Se ele parar de valer, o widget mostra **Toque para entrar**.
 
 ## Desenvolver
 - `npm install`, `npm test`
 - `npm run dev` abre no PC; `npm run build:pc` gera o instalador (precisa de Rust).
 - Para publicar uma versão, aumente o número em `pc/src-tauri/tauri.conf.json` e envie para a `main`. O GitHub monta, testa e publica em Releases ([receita](.github/workflows/windows.yml)).
 - `node pc/installer/build-art.mjs` redesenha as imagens do instalador.
-- `npm run build:iphone` regenera `iphone/Commitly.js` a partir de `widget.src.js` e `core/stats.js`.
+- `npm run build:iphone` regenera `iphone/Commitly.js` a partir de `widget.src.js`, `core/stats.js` e das imagens em `iphone/icons/`. Para redesenhar as imagens: `node iphone/icons.mjs`.
 - A página fica em `site/`: `cd site && npm install && npm run dev`. Cada envio para a `main` publica de novo na Vercel.

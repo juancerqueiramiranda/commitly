@@ -1,4 +1,7 @@
 import Stats, { type Contributions, type Day } from "@stats";
+import crown from "../../../iphone/icons/coroa.png";
+import flameLit from "../../../iphone/icons/chama-acesa.png";
+import flameOut from "../../../iphone/icons/chama-apagada.png";
 
 const numbers = new Intl.NumberFormat("pt-BR");
 const plural = (n: number, one: string, many: string) => `${numbers.format(n)} ${n === 1 ? one : many}`;
@@ -46,6 +49,8 @@ export function renderWidget(data: Contributions): void {
   byId("widget-name").textContent = data.name;
   byId("widget-total").textContent = `${numbers.format(data.total)} no último ano`;
   byId("widget-grid").replaceChildren(...data.weeks.slice(-23).flat().map(cell));
+  byId("widget-flame").setAttribute("src", data.current > 0 ? flameLit : flameOut);
+  byId("widget-crown").setAttribute("src", crown);
   byId("widget-streak").textContent = `Sequência: ${days(data.current)}`;
   byId("widget-record").textContent = `Recorde: ${days(data.longest)}`;
 }

@@ -3,6 +3,22 @@
 .badge { display: flex; align-items: center; gap: 7px; }
 /* A chama é desenhada por flame.js. A folga em volta é o brilho dela. */
 .flame { width: 28px; height: 32px; margin: -12px -4px -5px; flex: none; }
+/* Enquanto ela apaga, o desenho ganha espaço, o texto abre caminho e os quadradinhos ficam em segundo plano. */
+.flame.stage { width: 144px; height: 84px; margin: -57.2px -62px -11.8px; position: relative; z-index: 1; pointer-events: none; }
+.streaks { transition: padding .45s cubic-bezier(.3, 1.2, .5, 1); }
+.badge span { transition: margin .45s cubic-bezier(.3, 1.2, .5, 1); }
+.streaks:has(.stage) { padding-left: 40px; }
+.stage + span { margin-left: 30px; }
+.panel:has(.stage) :is(.grid, .months) { opacity: .28; }
+/* Na festa do recorde o quadro sai de cena e party.js desenha por cima. */
+.party-stage { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0 0 24px 24px; pointer-events: none; animation: none !important; }
+.panel > :not(.party-stage) { transition: opacity .35s; }
+.party > :not(.party-stage) { opacity: 0; }
+.party > .grid { opacity: .16; }
+.flying :is(.flame, .crown) { visibility: hidden; }
+.flying .crown * { animation: none !important; }
+.new-record { animation: new-record 3s ease-out; }
+@keyframes new-record { 0% { transform: none; color: inherit; } 6% { transform: scale(1.12); color: #ffe08a; text-shadow: 0 0 10px #ffd76a99; } 14% { transform: scale(.98); } 20%, 60% { transform: none; color: #ffe08a; text-shadow: 0 0 8px #ffd76a66; } 100% { color: inherit; text-shadow: none; } }
 
 .crown { width: 24px; height: 21px; margin: -4px 0; flex: none; overflow: visible; }
 .crown .hop, .crown .ball { transform-box: fill-box; transform-origin: 50% 100%; }
