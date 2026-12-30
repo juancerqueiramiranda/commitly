@@ -51,8 +51,8 @@ jobs:
       - name: Conferir que atualizar não perde o login
         shell: pwsh
         run: |
-          # A 0.2.2 é do instalador antigo e a 0.2.3 já é do Duck.
-          foreach ($old in "0.2.2", "0.2.3") {
+          # A 0.2.2 é do instalador antigo e as outras já são do Duck.
+          foreach ($old in "0.2.2", "0.2.3", "0.2.4") {
             Invoke-WebRequest "https://github.com/juancerqueiramiranda/commitly/releases/download/v$old/Commitly-Setup.exe" -OutFile "antiga-$old.exe"
             ./pc/installer/update-test.ps1 -Old "./antiga-$old.exe" -Setup saida/Commitly-Setup.exe
           }

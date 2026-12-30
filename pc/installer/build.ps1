@@ -7,8 +7,8 @@ param(
 $ErrorActionPreference = "Stop"
 
 # Fixo em um commit: uma mudança no Duck só chega aqui quando estas duas linhas mudarem.
-$duckUrl = "https://raw.githubusercontent.com/juancerqueiramiranda/duck/e641e75c8de943a31e88224b2cf93324adcaf0f8/public/Duck-Setup.exe"
-$duckHash = "5b12500b417e86a8d89d4247dfb316ad1f704d51abefdd5dd5bd0a364b363ff3"
+$duckUrl = "https://raw.githubusercontent.com/juancerqueiramiranda/duck/7c23019bdc6c628e3e36e9441a3c967dfbe3df8d/public/Duck-Setup.exe"
+$duckHash = "ae7c3d6a4f9ca0b0681cc4801723f06e54cdf25d94becf00264a4320d0d3946a"
 $duck = Join-Path $env:LOCALAPPDATA "Duck/duck.exe"
 
 if (-not (Test-Path $App)) { throw "Compile o app antes: não achei $App" }
