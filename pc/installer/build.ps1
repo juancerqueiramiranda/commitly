@@ -19,7 +19,9 @@ try {
   if (-not (Test-Path $duck)) {
     $setup = Join-Path $work "Duck-Setup.exe"
     Invoke-WebRequest $duckUrl -OutFile $setup -UseBasicParsing
-    if ((Get-FileHash $setup).Hash -ne $duckHash) { throw "O Duck baixado não é o esperado" }
+    # Pelo .NET, porque o Get-FileHash some quando o PowerShell 7 chama este aqui, como no GitHub.
+    $hash = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([IO.File]::ReadAllBytes($setup))) -replace "-"
+    if ($hash -ne $duckHash) { throw "O Duck baixado não é o esperado" }
     Start-Process $setup -ArgumentList "/S" -Wait
   }
 
