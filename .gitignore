@@ -3,3 +3,4 @@ target/
 pc/src-tauri/gen/
 pc/ui/stats.js
 dist/
+saida/

@@ -30,6 +30,6 @@ O iOS decide quando atualizar; o widget pede a cada 30 minutos. O acesso se reno
 - `npm install`, `npm test`
 - `npm run dev` abre no PC; `npm run build:pc` gera o instalador (precisa de Rust).
 - Para publicar uma versão, aumente o número em `pc/src-tauri/tauri.conf.json` e envie para a `main`. O GitHub monta, testa e publica em Releases ([receita](.github/workflows/windows.yml)).
-- `node pc/installer/build-art.mjs` redesenha as imagens do instalador.
+- O instalador é montado pelo [Duck](https://github.com/juancerqueiramiranda/duck). O nome, as cores e o vídeo ficam em `pc/installer/duck`.
 - `npm run build:iphone` regenera `iphone/Commitly.js` a partir de `widget.src.js`, `core/stats.js` e das imagens em `iphone/icons/`. Para redesenhar as imagens: `node iphone/icons.mjs`.
 - A página fica em `site/`: `cd site && npm install && npm run dev`. Cada envio para a `main` publica de novo na Vercel.

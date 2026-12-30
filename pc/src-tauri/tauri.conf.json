@@ -18,21 +18,9 @@
     }
   },
   "bundle": {
-    "active": true,
-    "targets": ["nsis"],
+    "active": false,
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.ico"],
     "publisher": "Juan Pablo Cerqueira Miranda",
-    "shortDescription": "Suas contribuições do GitHub no topo da tela",
-    "windows": {
-      "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true },
-      "nsis": {
-        "installMode": "currentUser",
-        "languages": ["PortugueseBR"],
-        "installerIcon": "icons/icon.ico",
-        "sidebarImage": "../installer/sidebar.bmp",
-        "headerImage": "../installer/header.bmp",
-        "installerHooks": "../installer/hooks.nsh"
-      }
-    }
+    "shortDescription": "Suas contribuições do GitHub no topo da tela"
   }
 }

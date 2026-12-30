@@ -7,7 +7,7 @@
     "sync": "node -e \"for (const f of ['stats.js','badges.css','flame.js','endings.js','crown.js','record.js']) require('fs').copyFileSync('core/'+f,'pc/ui/'+f)\"",
     "build:iphone": "node iphone/build.mjs",
     "dev": "npm run sync && cd pc && tauri dev",
-    "build:pc": "npm run sync && cd pc && tauri build"
+    "build:pc": "npm run sync && cd pc && tauri build && powershell -ExecutionPolicy Bypass -File installer/build.ps1"
   },
   "devDependencies": { "@tauri-apps/cli": "^2" }
 }

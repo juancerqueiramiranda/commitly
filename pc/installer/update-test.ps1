@@ -1,37 +1,7 @@
-# Instala uma versão antiga, atualiza clicando em "Avançar" como uma pessoa faria e confere
-# se o login guardado e o início automático continuam lá.
+# Instala uma versão antiga, atualiza por cima e confere se o login guardado e o início
+# automático continuam lá. Depois desinstala e confere se o login foi apagado.
 param([Parameter(Mandatory)][string]$Old, [Parameter(Mandatory)][string]$Setup)
 $ErrorActionPreference = "Stop"
-
-Add-Type @"
-using System; using System.Text; using System.Runtime.InteropServices;
-public static class Wizard {
-  delegate bool Each(IntPtr win, IntPtr extra);
-  [DllImport("user32.dll")] static extern bool EnumWindows(Each each, IntPtr extra);
-  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr win);
-  [DllImport("user32.dll")] static extern bool IsWindowEnabled(IntPtr win);
-  [DllImport("user32.dll")] static extern IntPtr GetDlgItem(IntPtr win, int id);
-  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr win, StringBuilder text, int size);
-  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr win, StringBuilder text, int size);
-  [DllImport("user32.dll")] static extern bool PostMessage(IntPtr win, uint message, IntPtr w, IntPtr l);
-  // Aperta o botão principal (Avançar, Instalar, Desinstalar, Concluir) das janelas do instalador.
-  public static string Next() {
-    string pressed = null;
-    EnumWindows((win, extra) => {
-      var name = new StringBuilder(99); GetClassName(win, name, 99);
-      var title = new StringBuilder(199); GetWindowText(win, title, 199);
-      if (!IsWindowVisible(win) || name.ToString() != "#32770" || !title.ToString().Contains("Commitly")) return true;
-      var button = GetDlgItem(win, 1);
-      if (button == IntPtr.Zero || !IsWindowEnabled(button)) return true;
-      var label = new StringBuilder(99); GetWindowText(button, label, 99);
-      PostMessage(win, 0x111, (IntPtr)1, button);
-      pressed = title + " > " + label;
-      return true;
-    }, IntPtr.Zero);
-    return pressed;
-  }
-}
-"@
 
 $dir = Join-Path $env:LOCALAPPDATA "Commitly"
 $exe = Join-Path $dir "commitly.exe"
@@ -44,14 +14,7 @@ cmdkey /generic:github.Commitly /user:teste /pass:invalida | Out-Null
 Set-ItemProperty $run -Name Commitly -Value $exe
 if (-not (Test-Login)) { throw "O login de teste não foi guardado" }
 
-$wizard = Start-Process $Setup -PassThru
-$clock = [System.Diagnostics.Stopwatch]::StartNew()
-while (-not $wizard.HasExited) {
-  if ($clock.Elapsed.TotalSeconds -gt 90) { $wizard.Kill(); throw "O instalador não terminou" }
-  Start-Sleep -Milliseconds 900
-  $pressed = [Wizard]::Next()
-  if ($pressed) { Write-Host "  $pressed" }
-}
+Start-Process $Setup -ArgumentList "/S" -Wait
 Start-Sleep 2
 Get-Process commitly -ErrorAction SilentlyContinue | Stop-Process -Force
 $after = (Get-Item $exe).VersionInfo.ProductVersion
