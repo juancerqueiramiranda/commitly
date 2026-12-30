@@ -51,8 +51,11 @@ jobs:
       - name: Conferir que atualizar não perde o login
         shell: pwsh
         run: |
-          Invoke-WebRequest https://github.com/juancerqueiramiranda/commitly/releases/download/v0.2.2/Commitly-Setup.exe -OutFile antiga.exe
-          ./pc/installer/update-test.ps1 -Old ./antiga.exe -Setup saida/Commitly-Setup.exe
+          # A 0.2.2 é do instalador antigo e a 0.2.3 já é do Duck.
+          foreach ($old in "0.2.2", "0.2.3") {
+            Invoke-WebRequest "https://github.com/juancerqueiramiranda/commitly/releases/download/v$old/Commitly-Setup.exe" -OutFile "antiga-$old.exe"
+            ./pc/installer/update-test.ps1 -Old "./antiga-$old.exe" -Setup saida/Commitly-Setup.exe
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: Commitly-Setup
