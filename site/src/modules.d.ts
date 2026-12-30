@@ -32,3 +32,4 @@ declare module "@flame" {
 }
 
 declare module "@badges";
+declare module "@ranking";

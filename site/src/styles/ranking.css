@@ -1,0 +1,15 @@
+/* O ranking usa o mesmo estilo do app (pc/ui/ranking.css). Aqui fica só o que muda na demonstração. */
+#ranking .podium, #ranking .rank-list { margin: 0; padding: 0; list-style: none; }
+#ranking span.face { display: grid; place-items: center; color: #06140b; font-size: 11px; font-weight: 700; }
+#ranking .place span.face { font-size: 14px; }
+
+@media (max-width: 560px) {
+  #ranking .rank-body { grid-template-columns: 46% 1fr; gap: 10px; }
+  #ranking .podium { gap: 3px; }
+  #ranking .place { font-size: 11px; }
+  #ranking .step { font-size: 11px; }
+  #ranking .line { grid-template-columns: 14px 20px 1fr auto; gap: 6px; padding: 0 4px; font-size: 12px; }
+  #ranking .line .face { width: 20px; height: 20px; }
+  #ranking .best, #ranking .rank-tools .sample { display: none; }
+  #ranking .rank-title { gap: 8px; }
+}

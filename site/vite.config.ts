@@ -9,6 +9,7 @@ export default defineConfig({
       "@stats": `${root}core/stats.js`,
       "@flame": `${root}core/flame.js`,
       "@badges": `${root}core/badges.css`,
+      "@ranking": `${root}pc/ui/ranking.css`,
     },
   },
   server: { fs: { allow: [root] } },
