@@ -64,5 +64,5 @@ const Size = (() => {
   // Trocar de monitor ou de escala muda o tamanho do pixel.
   window.addEventListener("resize", apply);
 
-  return { apply };
+  return { apply, slide };
 })();

@@ -1,7 +1,7 @@
 {
   "name": "commitly",
   "private": true,
-  "version": "0.2.5",
+  "version": "0.3.0",
   "scripts": {
     "test": "node --test \"tests/*.test.mjs\"",
     "sync": "node -e \"for (const f of ['stats.js','badges.css','flame.js','endings.js','crown.js','record.js']) require('fs').copyFileSync('core/'+f,'pc/ui/'+f)\"",

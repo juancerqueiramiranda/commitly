@@ -5,6 +5,7 @@ mod github;
 mod hover;
 mod island;
 mod login;
+mod ranking;
 
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::sync::Mutex;
@@ -210,6 +211,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             github::fetch_contributions, github::connect,
             login::login_available, login::start_login, login::open_login_page, login::finish_login, login::cancel_login,
+            ranking::fetch_ranking, ranking::join_ranking, ranking::leave_ranking,
             set_pinned, set_layout, hide_tab, open_profile, open_token_page
         ])
         .setup(|app| {

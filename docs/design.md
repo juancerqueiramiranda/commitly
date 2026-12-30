@@ -19,3 +19,14 @@
 - Sequência atual conta para trás a partir de hoje; se hoje ainda está zerado, a partir de ontem.
 - Recorde é a maior sequência dentro do período devolvido (último ano).
 - Sem internet: mostra os últimos dados salvos e avisa. Chave recusada: pede outra.
+
+
+## Ranking
+
+**Por quê:** ver quem tem a maior sequência, entre amigos e entre todos que usam o Commitly.
+
+- Ordem pela sequência atual; no empate, pelo recorde do ano.
+- **Amigos:** pessoas que se seguem dos dois lados no GitHub. Não precisa de servidor.
+- **Todos:** só quem aceitou. O servidor (Supabase) guarda o número da conta no GitHub, nunca a sequência nem o acesso.
+- Cada app lê as sequências direto do GitHub, então ninguém envia um número inventado. Um commit com data falsa ainda conta, porque o GitHub conta.
+- Limite de 300 pessoas por lista. Passando disso, o servidor precisa calcular as sequências.

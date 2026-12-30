@@ -1,0 +1,5 @@
+project_id = "commitly"
+
+# A função confere a pessoa direto no GitHub, então dispensa a chave do Supabase.
+[functions.ranking]
+verify_jwt = false

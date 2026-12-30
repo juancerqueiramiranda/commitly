@@ -33,6 +33,7 @@ const Setup = (() => {
   async function show(error = "") {
     $("board").hidden = true;
     $("settings").hidden = true;
+    $("ranking").hidden = true;
     $("setup").hidden = false;
     Size.apply();
     if (code) return;

@@ -7,6 +7,9 @@ use tauri::State;
 
 const QUERY: &str = "query { viewer { login name avatarUrl(size: 96) contributionsCollection { contributionCalendar { totalContributions weeks { contributionDays { date weekday contributionCount contributionLevel } } } } } }";
 
+/// O GitHub desistiu da busca no meio, em geral porque ela é grande demais.
+pub const TOO_HEAVY: &str = "too_heavy";
+
 fn entry() -> Result<keyring::Entry, String> {
     keyring::Entry::new("Commitly", "github").map_err(|_| "storage".into())
 }
@@ -19,17 +22,18 @@ pub fn client() -> Result<reqwest::Client, String> {
         .map_err(|_| "other".into())
 }
 
-async fn query(token: &str) -> Result<Value, String> {
+async fn post(token: &str, body: &Value) -> Result<Value, String> {
     let res = client()?
         .post("https://api.github.com/graphql")
         .bearer_auth(token)
-        .json(&json!({ "query": QUERY }))
+        .json(body)
         .send()
         .await
         .map_err(|e| if e.is_builder() { "unauthorized" } else { "offline" })?;
     match res.status().as_u16() {
         200 => res.json().await.map_err(|_| "other".into()),
         401 => Err("unauthorized".into()),
+        502 | 504 => Err(TOO_HEAVY.into()),
         _ => Err("other".into()),
     }
 }
@@ -66,28 +70,38 @@ impl Access {
 #[derive(Default)]
 pub struct Fetching(tokio::sync::Mutex<()>);
 
-#[tauri::command]
-pub async fn fetch_contributions(fetching: State<'_, Fetching>) -> Result<Value, String> {
+fn saved_access() -> Result<Access, String> {
+    match entry()?.get_password() {
+        Ok(secret) => Ok(Access::from_secret(&secret)),
+        Err(keyring::Error::NoEntry) => Err("no_token".into()),
+        Err(_) => Err("storage".into()),
+    }
+}
+
+/// Pergunta ao GitHub com o acesso guardado, renovando se ele venceu.
+/// Devolve junto o acesso que funcionou.
+pub async fn ask(fetching: &Fetching, body: Value) -> Result<(Value, Access), String> {
     let _one_at_a_time = fetching.0.lock().await;
-    let access = match entry()?.get_password() {
-        Ok(secret) => Access::from_secret(&secret),
-        Err(keyring::Error::NoEntry) => return Err("no_token".into()),
-        Err(_) => return Err("storage".into()),
-    };
-    match (query(&access.token).await, &access.refresh) {
+    let access = saved_access()?;
+    match (post(&access.token, &body).await, &access.refresh) {
         (Err(e), Some(refresh)) if e == "unauthorized" => {
             // Guarda antes de usar: a renovação antiga já deixou de valer.
             let renewed = login::renew(refresh).await?;
             renewed.save()?;
-            query(&renewed.token).await
+            Ok((post(&renewed.token, &body).await?, renewed))
         }
-        (answer, _) => answer,
+        (answer, _) => Ok((answer?, access)),
     }
+}
+
+#[tauri::command]
+pub async fn fetch_contributions(fetching: State<'_, Fetching>) -> Result<Value, String> {
+    Ok(ask(&fetching, json!({ "query": QUERY })).await?.0)
 }
 
 /// Só guarda o acesso depois que o GitHub o aceita.
 pub async fn save_and_fetch(access: Access) -> Result<Value, String> {
-    let data = query(&access.token).await?;
+    let data = post(&access.token, &json!({ "query": QUERY })).await?;
     access.save()?;
     Ok(data)
 }

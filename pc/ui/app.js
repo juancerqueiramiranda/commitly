@@ -37,6 +37,7 @@ function render() {
 function showBoard() {
   $("setup").hidden = true;
   $("settings").hidden = true;
+  $("ranking").hidden = true;
   $("board").hidden = false;
   Size.apply();
 }
@@ -62,6 +63,8 @@ const MESSAGES = {
   unauthorized: "O GitHub recusou o acesso. Ele pode ter expirado; conecte de novo.",
   other: "O GitHub não respondeu direito.",
   storage: "Sem acesso à chave guardada.",
+  ranking_offline: "O ranking não respondeu. Seus dados continuam normais.",
+  ranking_login: "Para entrar ou sair da lista, entre com o GitHub pelo navegador, em Trocar conta. Com chave colada não dá.",
   login_expired: "O código venceu. Peça outro.",
   login_denied: "A entrada foi cancelada no GitHub.",
 };
@@ -97,7 +100,9 @@ $("profile").addEventListener("click", () => data && invoke("open_profile", { lo
 listen("open", (e) => {
   document.body.classList.toggle("open", e.payload);
   Streak.open(e.payload);
-  if (!e.payload) Settings.close();
+  if (e.payload) return;
+  Settings.close();
+  Ranking.close();
 });
 listen("away", (e) => document.body.classList.toggle("away", e.payload));
 listen("refresh", refresh);
