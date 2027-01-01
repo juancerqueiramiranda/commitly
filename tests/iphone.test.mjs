@@ -59,7 +59,7 @@ test("widget médio cabe na largura e mostra os números", async () => {
   const r = await run({});
   assert.ok(r.set); assert.ok(r.image.w <= 293, "largura " + r.image.w); assert.equal(r.cells, 23 * 7);
   assert.ok(r.texts.includes("371 no último ano")); assert.ok(r.texts.includes("Sequência: 371 dias"));
-  assert.equal(r.widget.url, "https://github.com/ana");
+  assert.equal(r.widget.url, "https://github.com/ana?tab=overview");
 });
 // Primeiro dia de uma lista de `size` dias que termina `ago` dias atrás, no fuso de quem roda o teste.
 function startDate(size, ago = 0) {

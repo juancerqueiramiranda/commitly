@@ -293,7 +293,8 @@ function buildWidget({ data, problem }, family) {
   const small = family === "small";
   const nf = (n) => n.toLocaleString("pt-BR");
   const days = (n) => `${n} ${n === 1 ? "dia" : "dias"}`;
-  w.url = problem === "unauthorized" ? URLScheme.forRunningScript() : "https://github.com/" + data.login;
+  // O app do GitHub não mostra o gráfico. Com "tab=overview" ele não captura o link, que abre no navegador.
+  w.url = problem === "unauthorized" ? URLScheme.forRunningScript() : `https://github.com/${data.login}?tab=overview`;
 
   const top = w.addStack();
   top.centerAlignContent();
