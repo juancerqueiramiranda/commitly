@@ -10,18 +10,18 @@ const RENEWED = { access_token: "gho_novo", refresh_token: "ghr_novo" };
 const saved = (token, refresh) => JSON.stringify({ token, refresh });
 
 // API do Scriptable simulada. `valid` são os acessos que o GitHub aceita; `login`, as respostas dele à entrada, em ordem.
-async function run({ access = "t", pending = null, valid = ["t"], net = true, cache = null, inWidget = true, family = "medium", counts = Array(371).fill(1), login = [], taps = [], onSleep = () => {}, locked = false }) {
+async function run({ access = "t", pending = null, valid = ["t"], net = true, cache = null, inWidget = true, family = "medium", counts = Array(371).fill(1), login = [], taps = [], onSleep = () => {}, locked = false, start }) {
   const keys = new Map(Object.entries({ "commitly.github": access, "commitly.login": pending }).filter(([, v]) => v !== null));
-  const out = { texts: [], icons: [], cells: 0, file: cache, keys, alerts: [], opened: [], posts: [], sleeps: [], copied: null };
+  const out = { texts: [], icons: [], cells: 0, borders: [], file: cache, keys, alerts: [], opened: [], posts: [], sleeps: [], copied: null };
   const answers = [...login];
   const choices = [...taps];
   const stack = () => ({ addText: (s) => (out.texts.push(s), {}), addSpacer() {}, centerAlignContent() {}, addStack: stack,
     addImage: (i) => (i.icon ? out.icons.push(i.icon) : out.image = i, { centerAlignImage() {} }), setPadding() {}, presentMedium: async () => { out.presented = true; } });
   const font = new Proxy({}, { get: () => () => ({}) });
   const env = {
-    Color: class {}, LinearGradient: class {}, Path: class { addRoundedRect() {} }, Rect: class {}, Font: font,
+    Color: class {}, LinearGradient: class {}, Path: class { addRoundedRect(rect) { this.rect = rect; } }, Rect: class { constructor(x, y) { Object.assign(this, { x, y }); } }, Font: font,
     Size: class { constructor(w, h) { Object.assign(this, { w, h }); } },
-    DrawContext: class { addPath() {} setFillColor() {} fillPath() { out.cells++; } getImage() { return this.size; } },
+    DrawContext: class { addPath(p) { this.path = p; } setFillColor() {} setStrokeColor() {} setLineWidth() {} strokePath() { out.borders.push(this.path.rect); } fillPath() { out.cells++; } getImage() { return this.size; } },
     ListWidget: class { constructor() { Object.assign(this, stack()); out.widget = this; } },
     FileManager: { local: () => ({ joinPath: (a, b) => a + b, documentsDirectory: () => "/", readString: () => out.file, writeString: (_, s) => { out.file = s; } }) },
     Keychain: { contains: (k) => keys.has(k), get: (k) => { if (!keys.has(k)) throw new Error("vazio"); return keys.get(k); },
@@ -32,7 +32,7 @@ async function run({ access = "t", pending = null, valid = ["t"], net = true, ca
         if (!net) throw new Error("rede");
         this.response = { statusCode: 200 };
         if (this.url.endsWith("/graphql")) {
-          if (valid.includes(this.headers.Authorization.slice(7))) return payload(counts);
+          if (valid.includes(this.headers.Authorization.slice(7))) return payload(counts, start);
           this.response.statusCode = 401;
           return { message: "Bad credentials" };
         }
@@ -60,6 +60,23 @@ test("widget médio cabe na largura e mostra os números", async () => {
   assert.ok(r.set); assert.ok(r.image.w <= 293, "largura " + r.image.w); assert.equal(r.cells, 23 * 7);
   assert.ok(r.texts.includes("371 no último ano")); assert.ok(r.texts.includes("Sequência: 371 dias"));
   assert.equal(r.widget.url, "https://github.com/ana");
+});
+// Primeiro dia de uma lista de `size` dias que termina `ago` dias atrás, no fuso de quem roda o teste.
+function startDate(size, ago = 0) {
+  const now = new Date();
+  return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() - ago - size + 1)).toISOString().slice(0, 10);
+}
+test("borda branca só no dia de hoje, na última coluna", async () => {
+  const size = 365 + new Date().getDay();
+  for (const [family, columns] of [["medium", 23], ["small", 10]]) {
+    const r = await run({ family, counts: Array(size).fill(1), start: startDate(size) });
+    assert.equal(r.borders.length, 1);
+    assert.ok(r.borders[0].x > (columns - 1) * 12.5); assert.equal(r.borders[0].y, 1.25 + new Date().getDay() * 12.5);
+    assert.ok(r.image.w <= 293, "largura " + r.image.w);
+  }
+});
+test("dados salvos de outro dia não marcam o dia errado", async () => {
+  const r = await run({ start: startDate(371, 1) }); assert.equal(r.borders.length, 0);
 });
 const png = (name) => readFileSync(new URL(`../iphone/icons/${name}.png`, import.meta.url)).toString("base64");
 test("chama acesa com sequência, cinza sem, e a coroa no recorde", async () => {

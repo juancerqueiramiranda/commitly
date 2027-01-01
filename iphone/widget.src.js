@@ -11,9 +11,12 @@ const CODE_URL = "https://github.com/login/device/code";
 const TOKEN_URL = "https://github.com/login/oauth/access_token";
 const CELL = 10;
 const GAP = 2.5;
+// Folga em volta da grade, para a borda do dia de hoje não sair cortada.
+const EDGE = 2;
 const GREENS = ["#1f2522", "#0e4d2b", "#0b7a3b", "#22b14c", "#3be467"];
 const TEXT = new Color("#f1f5f2");
 const DIM = new Color("#9aa69e");
+const TODAY = new Color("#ffffff");
 // Os mesmos desenhos do app no Windows, parados, porque widget não tem animação.
 const FLAME = "__ICON_chama-acesa__";
 const FLAME_OUT = "__ICON_chama-apagada__";
@@ -161,18 +164,34 @@ async function tell(message) {
   await a.presentAlert();
 }
 
+// A data no fuso do iPhone, no mesmo formato que o GitHub usa.
+function localDate(date) {
+  const two = (n) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
+}
+
 function gridImage(weeks) {
   const step = CELL + GAP;
+  const today = localDate(new Date());
   const ctx = new DrawContext();
-  ctx.size = new Size(weeks.length * step - GAP, 7 * step - GAP);
+  ctx.size = new Size(weeks.length * step - GAP + 2 * EDGE, 7 * step - GAP + 2 * EDGE);
   ctx.opaque = false;
   ctx.respectScreenScale = true;
   weeks.forEach((week, x) => week.forEach((d) => {
+    const left = EDGE + x * step;
+    const top = EDGE + d.weekday * step;
     const p = new Path();
-    p.addRoundedRect(new Rect(x * step, d.weekday * step, CELL, CELL), 2.5, 2.5);
+    p.addRoundedRect(new Rect(left, top, CELL, CELL), 2.5, 2.5);
     ctx.addPath(p);
     ctx.setFillColor(new Color(GREENS[d.level]));
     ctx.fillPath();
+    if (d.date !== today) return;
+    const border = new Path();
+    border.addRoundedRect(new Rect(left - 0.75, top - 0.75, CELL + 1.5, CELL + 1.5), 3.25, 3.25);
+    ctx.addPath(border);
+    ctx.setStrokeColor(TODAY);
+    ctx.setLineWidth(1.5);
+    ctx.strokePath();
   }));
   return ctx.getImage();
 }
@@ -224,10 +243,10 @@ function buildWidget({ data, problem }, family) {
     top.addSpacer();
     label(top, `${nf(data.total)} no último ano`, Font.systemFont(11), DIM);
   }
-  w.addSpacer(7);
+  w.addSpacer(7 - EDGE);
   const img = w.addImage(gridImage(data.weeks.slice(small ? -10 : -23)));
   img.centerAlignImage();
-  w.addSpacer(5);
+  w.addSpacer(5 - EDGE);
 
   const bottom = w.addStack();
   bottom.centerAlignContent();
