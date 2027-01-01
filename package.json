@@ -1,10 +1,10 @@
 {
   "name": "commitly",
   "private": true,
-  "version": "0.3.1",
+  "version": "0.4.0",
   "scripts": {
     "test": "node --test \"tests/*.test.mjs\"",
-    "sync": "node -e \"for (const f of ['stats.js','badges.css','flame.js','endings.js','crown.js','record.js']) require('fs').copyFileSync('core/'+f,'pc/ui/'+f)\"",
+    "sync": "node -e \"for (const f of ['stats.js','calendar.js','badges.css','flame.js','endings.js','crown.js','record.js']) require('fs').copyFileSync('core/'+f,'pc/ui/'+f)\"",
     "build:iphone": "node iphone/build.mjs",
     "dev": "npm run sync && cd pc && tauri dev",
     "build:pc": "npm run sync && cd pc && tauri build && powershell -ExecutionPolicy Bypass -File installer/build.ps1"

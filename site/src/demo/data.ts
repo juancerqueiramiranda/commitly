@@ -1,7 +1,8 @@
-import Stats, { type Contributions } from "@stats";
+import Stats, { type Contributions, type Day } from "@stats";
 
 const LEVELS = ["NONE", "FIRST_QUARTILE", "SECOND_QUARTILE", "THIRD_QUARTILE", "FOURTH_QUARTILE"];
 const STREAK = 23;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 interface ApiDay {
   date: string;
@@ -33,6 +34,20 @@ function countFor(index: number, total: number, weekday: number, random: () => n
 function levelFor(count: number): string {
   const level = count === 0 ? 0 : count < 3 ? 1 : count < 5 ? 2 : count < 8 ? 3 : 4;
   return LEVELS[level] ?? "NONE";
+}
+
+/** Dias anteriores aos do quadro principal, para os anos antigos da demonstração. */
+export function sampleHistory(firstDay: string, years: number): Day[] {
+  const random = seeded(31);
+  const end = Date.parse(firstDay);
+  const start = Date.UTC(new Date(end).getUTCFullYear() - years, 0, 1);
+  const total = Math.round((end - start) / DAY_MS);
+  return Array.from({ length: total }, (_, index) => {
+    const day = new Date(start + index * DAY_MS);
+    const weekday = day.getUTCDay();
+    const count = countFor(index, total, weekday, random);
+    return { date: day.toISOString().slice(0, 10), weekday, count, level: LEVELS.indexOf(levelFor(count)) };
+  });
 }
 
 /** Monta uma resposta no formato do GitHub, para passar pelos mesmos cálculos do app. */

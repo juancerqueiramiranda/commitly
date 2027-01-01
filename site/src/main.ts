@@ -13,11 +13,13 @@ import { setupIsland } from "./demo/island";
 import { setupRanking } from "./demo/ranking";
 import { renderTab, renderWidget } from "./demo/render";
 import { setupSettings } from "./demo/settings";
+import { setupYears } from "./demo/years";
 import { highlightPlatform } from "./platform";
 
 const data = sampleContributions(new Date());
 renderTab(data);
 renderWidget(data);
+setupYears(data);
 highlightPlatform();
 setupSettings(setupIsland());
 setupRanking(data);

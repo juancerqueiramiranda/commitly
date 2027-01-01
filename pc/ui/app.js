@@ -16,18 +16,29 @@ function render() {
   $("tab-text").textContent = plural(data.current, "dia", "dias");
   $("name").textContent = data.name;
   if ($("avatar").src !== data.avatar) $("avatar").src = data.avatar;
-  $("total").innerHTML = "<b></b> no último ano";
-  $("total").firstChild.textContent = plural(data.total, "contribuição", "contribuições");
+  renderBoard();
   Streak.show(data.login, data.current, data.longest);
-  $("months").replaceChildren(...Stats.months(data.weeks).map((m) => {
+}
+
+/** O ano à vista. A sequência e a aba fechada seguem sempre os dias mais recentes. */
+function renderBoard() {
+  const board = Years.shown();
+  $("total").textContent = plural(board.total, "contribuição", "contribuições");
+  Streak.past(board.longest === undefined ? null : board);
+  Years.draw();
+  $("months").replaceChildren(...Stats.months(board.weeks).map((m) => {
     const s = document.createElement("span");
     s.style.left = m.week * 11 + "px";
     s.textContent = m.label;
     return s;
   }));
-  $("grid").replaceChildren(...days.map((d, n) => {
+  $("grid").replaceChildren(...board.weeks.flat().map((d, n) => {
     const i = cell(d);
     if (n === 0) i.style.gridRowStart = d.weekday + 1;
+    if (d.future) {
+      i.classList.add("future");
+      return i;
+    }
     const when = new Date(d.date + "T12:00:00").toLocaleDateString("pt-BR", { day: "numeric", month: "long" });
     i.title = `${plural(d.count, "contribuição", "contribuições")} em ${when}`;
     return i;
@@ -40,10 +51,13 @@ function showBoard() {
   $("ranking").hidden = true;
   $("board").hidden = false;
   Size.apply();
+  // Escondidas, as abas não tinham medida para posicionar o destaque.
+  if (data) Years.draw();
 }
 
 function accept(json) {
-  data = Stats.parse(json);
+  // A lista de anos só interessa ao app, por isso não passa pelos cálculos divididos com o iPhone.
+  data = { ...Stats.parse(json), years: json.data.viewer.contributionsCollection.contributionYears ?? [] };
   const at = Date.now();
   localStorage.setItem(CACHE, JSON.stringify({ at, data }));
   render();
@@ -103,6 +117,7 @@ listen("open", (e) => {
   if (e.payload) return;
   Settings.close();
   Ranking.close();
+  Years.reset();
 });
 listen("away", (e) => document.body.classList.toggle("away", e.payload));
 listen("refresh", refresh);

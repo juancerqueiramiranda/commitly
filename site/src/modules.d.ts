@@ -4,6 +4,8 @@ declare module "@stats" {
     weekday: number;
     count: number;
     level: number;
+    /** O dia ainda não chegou. */
+    future?: boolean;
   }
   export interface Contributions {
     login: string;
@@ -16,9 +18,24 @@ declare module "@stats" {
   }
   const Stats: {
     parse(json: unknown): Contributions;
+    streaks(days: Day[]): { current: number; longest: number };
     months(weeks: Day[][]): { week: number; label: string }[];
   };
   export default Stats;
+}
+
+declare module "@calendar" {
+  import type { Day } from "@stats";
+  export interface YearBoard {
+    year: number;
+    total: number;
+    weeks: Day[][];
+  }
+  const Calendar: {
+    build(days: Day[], year: number, today: string): YearBoard;
+    recent(weeks: Day[][], columns: number): Day[][];
+  };
+  export default Calendar;
 }
 
 declare module "@fontsource-variable/funnel-display";

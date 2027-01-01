@@ -26,8 +26,9 @@
         <div class="panel-top">
           <span class="who"><img src="/perfil.jpg" alt="" width="28" height="28"><span id="name"></span></span>
           <span class="dim" id="total"></span>
+          <span class="sizes years" id="years" role="group" aria-label="Ano do quadro"></span>
         </div>
-        <div class="year">
+        <div class="year" id="year-frame">
           <div class="months" id="months"></div>
           <div class="cells grid" id="grid"></div>
         </div>
@@ -100,7 +101,7 @@
     <section class="phone">
       <div class="phone-text">
         <h2>O mesmo quadro na Tela de Início</h2>
-        <p>O widget médio mostra os últimos cinco meses, a sequência atual e o recorde do ano. Tocar nele abre o seu perfil.</p>
+        <p>O widget médio mostra até cinco meses do ano atual, a sequência e o recorde. Também dá para escolher um ano antigo, que aparece inteiro. Tocar nele abre o seu perfil.</p>
         <p>Ele roda no Scriptable, um app grátis da App Store.</p>
       </div>
       <figure>
@@ -136,7 +137,7 @@
               <p class="copy-status" id="copy-status" role="status"></p>
             </li>
             <li>Rode o script e toque em Copiar e abrir o GitHub. Cole o código na página, confirme e volte para o Scriptable.</li>
-            <li>Adicione um widget médio do Scriptable à Tela de Início e escolha o script Commitly.</li>
+            <li>Adicione um widget médio do Scriptable à Tela de Início e escolha o script Commitly. Para ver um ano antigo, escreva o ano em <i>Parameter</i>.</li>
           </ol>
         </div>
       </div>

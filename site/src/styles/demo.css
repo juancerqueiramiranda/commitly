@@ -49,9 +49,15 @@
 .panel-top { display: flex; justify-content: space-between; align-items: center; height: 28px; gap: 12px; }
 .who { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 600; white-space: nowrap; }
 .who img { border-radius: 50%; }
-/* Em telas estreitas, sobra à vista a parte mais recente do ano. */
-.year { display: flex; flex-direction: column; align-items: flex-end; overflow: hidden; margin-top: 8px; }
-.year > * { width: 581px; flex: none; }
+.panel-top #total { flex: 1; white-space: nowrap; }
+.years { flex: none; }
+.years button { padding-inline: 9px; }
+/* Em telas estreitas o ano rola para os lados; render.ts deixa à vista a parte mais recente. */
+.year { overflow-x: auto; scrollbar-width: none; margin-top: 8px; }
+.year > * { width: 592px; }
+@media (min-width: 680px) { .year { overflow: visible; } }
+/* Dias que ainda não chegaram. */
+.cells .future { opacity: .45; }
 .months { position: relative; height: 16px; font-size: 11px; color: var(--dim); }
 .months span { position: absolute; }
 .grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 9px); grid-auto-columns: 9px; gap: 2px; margin-top: 3px; }
@@ -71,6 +77,9 @@
 .widget-grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 10px); grid-auto-columns: 10px; gap: 2.5px; justify-content: center; }
 
 @media (max-width: 560px) {
+  /* Com as abas de ano, o total não cabe ao lado do nome. */
+  .panel-top #total { display: none; }
+  .years { margin-left: auto; }
   .panel { padding-inline: 18px; }
   .panel-top { font-size: 12px; }
   .legend { display: none; }

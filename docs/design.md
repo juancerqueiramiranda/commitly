@@ -4,7 +4,7 @@
 
 **Objetivos**
 - Windows: aba no topo central que se abre com o mouse. Quadro do ano, total, sequência atual, recorde. Inicia com o Windows.
-- iPhone: widget médio no Scriptable, últimos ~5 meses, mesmo visual. Tocar abre o perfil.
+- iPhone: widget médio no Scriptable, até 5 meses do ano atual, ou um ano antigo inteiro, mesmo visual. Tocar abre o perfil.
 - Dados direto da API GraphQL do GitHub; chave só de leitura guardada em cada aparelho (Gerenciador de Credenciais / Keychain).
 
 **Fora do escopo:** música, relógio, servidor, App Store.
@@ -17,7 +17,7 @@
 
 **Regras**
 - Sequência atual conta para trás a partir de hoje; se hoje ainda está zerado, a partir de ontem.
-- Recorde é a maior sequência dentro do período devolvido (último ano).
+- Recorde é a maior sequência dentro do período devolvido (últimos 12 meses). Nos anos antigos, abertos pelas abas do painel, é a maior sequência daquele ano.
 - Sem internet: mostra os últimos dados salvos e avisa. Chave recusada: pede outra.
 
 

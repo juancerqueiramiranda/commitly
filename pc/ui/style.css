@@ -49,10 +49,10 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--l4); outlin
 .open .panel { opacity: 1; visibility: visible; transition: opacity .2s .14s; }
 
 header { display: flex; justify-content: space-between; align-items: center; height: 28px; }
-.who { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 600; }
+.who { min-width: 0; display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 600; }
 .who img { border-radius: 50%; background: var(--l0); }
-.total { color: var(--dim); }
-.total b { color: var(--text); font-weight: 600; }
+#name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.total { flex: 1; margin: 0 14px 0 10px; color: var(--dim); white-space: nowrap; }
 
 .months { position: relative; height: 16px; margin-top: 8px; font-size: 11px; color: var(--dim); }
 .months span { position: absolute; }
@@ -65,7 +65,9 @@ i.l3 { background: var(--l3) !important; } i.l4 { background: var(--l4) !importa
 [data-colors="fade"] .mini i:nth-child(2), [data-colors="fade"] .mini i:nth-child(6) { background: var(--l2) !important; }
 [data-colors="fade"] .mini i:nth-child(3), [data-colors="fade"] .mini i:nth-child(5) { background: var(--l3) !important; }
 [data-colors="fade"] .mini i:nth-child(4) { background: var(--l4) !important; }
-.grid i:hover { outline: 1px solid var(--text); }
+/* Dias que ainda não chegaram. */
+.grid .future { opacity: .45; }
+.grid i:not(.future):hover { outline: 1px solid var(--text); }
 
 .facts { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; white-space: nowrap; }
 .legend { display: flex; align-items: center; gap: 3px; font-size: 11px; color: var(--dim); }
@@ -91,6 +93,12 @@ footer { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
 .sizes button:hover, .sizes [aria-pressed="true"] { color: #fff; }
 /* O destaque desliza de uma opção para a outra. */
 .sizes::before { content: ""; position: absolute; top: 2px; bottom: 2px; left: var(--x, 2px); width: var(--w, 0); border-radius: 8px; background: linear-gradient(#ffffff59, #ffffff2b); box-shadow: inset 0 1px 0 #ffffff99, 0 1px 3px #0000004d; transition: left .32s cubic-bezier(.3, 1.35, .5, 1), width .32s cubic-bezier(.3, 1.35, .5, 1); }
+.years { flex: none; }
+.years button { padding-inline: 9px; }
+.years .turn { padding-inline: 6px; }
+.years .turn:disabled { opacity: .3; cursor: default; }
+/* O ano escolhido pode estar fora das abas à vista. */
+.years.none::before { opacity: 0; }
 #board > *, #settings > * { animation: appear .22s ease-out; }
 @keyframes appear { from { opacity: 0; transform: translateY(4px); } }
 

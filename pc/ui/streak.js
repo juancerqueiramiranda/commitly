@@ -12,12 +12,15 @@ const Streak = (() => {
   let current = null;
   let seen = null;
   let turning;
+  let past = null;
 
   try { seen = JSON.parse(localStorage.getItem(KEY)); } catch { localStorage.removeItem(KEY); }
 
   const write = ({ days, record }) => {
     $("streak").textContent = `Sequência: ${plural(days, "dia", "dias")}`;
-    $("record").textContent = `Recorde do ano: ${plural(record, "dia", "dias")}`;
+    $("record").textContent = past
+      ? `Recorde de ${past.year}: ${plural(past.longest, "dia", "dias")}`
+      : `Recorde: ${plural(record, "dia", "dias")}`;
   };
   const isOpen = () => document.body.classList.contains("open") && !$("board").hidden;
 
@@ -77,5 +80,12 @@ const Streak = (() => {
     }
   }
 
-  return { show, open };
+  /** Em um ano antigo o recorde à vista é o dele. Com null, volta o dos últimos 12 meses. */
+  function showPast(board) {
+    if (past === board) return;
+    past = board;
+    if (seen) write(seen);
+  }
+
+  return { show, open, past: showPast };
 })();

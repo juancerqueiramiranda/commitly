@@ -1,7 +1,8 @@
 // Commitly: contribuições do GitHub em um widget médio do Scriptable.
 // Rode uma vez dentro do app para entrar com o GitHub. O acesso fica no Keychain do iPhone.
+// Para ver um ano antigo, segure o widget, toque em Editar Widget e escreva o ano em "Parameter".
 
-/*__STATS__*/
+/*__CORE__*/
 
 const ACCESS = "commitly.github";
 const PENDING = "commitly.login";
@@ -13,9 +14,13 @@ const CELL = 10;
 const GAP = 2.5;
 // Folga em volta da grade, para a borda do dia de hoje não sair cortada.
 const EDGE = 2;
+// Um ano antigo aparece inteiro, então os quadradinhos encolhem para caber na largura.
+const WIDE = 293;
+const MONTHS_HEIGHT = 15;
 const GREENS = ["#1f2522", "#0e4d2b", "#0b7a3b", "#22b14c", "#3be467"];
 const TEXT = new Color("#f1f5f2");
 const DIM = new Color("#9aa69e");
+const FUTURE = new Color("#1f2522", 0.45);
 const TODAY = new Color("#ffffff", 0.7);
 // Os mesmos desenhos do app no Windows, parados, porque widget não tem animação.
 const FLAME = "__ICON_chama-acesa__";
@@ -23,11 +28,12 @@ const FLAME_OUT = "__ICON_chama-apagada__";
 const CROWN = "__ICON_coroa__";
 const fm = FileManager.local();
 const cachePath = fm.joinPath(fm.documentsDirectory(), "commitly.json");
+const yearPath = (year) => fm.joinPath(fm.documentsDirectory(), `commitly-${year}.json`);
 
 const sleep = (ms) => new Promise((done) => Timer.schedule(ms, false, done));
 
-function readCache() {
-  try { return JSON.parse(fm.readString(cachePath)); } catch (e) { return null; }
+function readCache(path = cachePath) {
+  try { return JSON.parse(fm.readString(path)); } catch (e) { return null; }
 }
 
 async function post(url, body, headers) {
@@ -40,7 +46,10 @@ async function post(url, body, headers) {
   return { json, status: r.response.statusCode };
 }
 
-const query = (token) => post("https://api.github.com/graphql", { query: Stats.QUERY }, { Authorization: "Bearer " + token });
+const query = (token, text = Stats.QUERY) => post("https://api.github.com/graphql", { query: text }, { Authorization: "Bearer " + token });
+
+const yearQuery = (year) =>
+  Stats.QUERY.replace("contributionsCollection {", `contributionsCollection(from: "${year}-01-01T00:00:00Z", to: "${year}-12-31T23:59:59Z") {`);
 
 // Quem conectou em uma versão antiga tem só a chave guardada. Ela não renova e não vê as contribuições privadas.
 function readAccess() {
@@ -80,10 +89,38 @@ async function load() {
     if (answer.status === 401) return { data: readCache(), problem: "unauthorized" };
     const data = Stats.parse(answer.json);
     fm.writeString(cachePath, JSON.stringify(data));
-    return { data, problem: null };
+    return { data, problem: null, token: access.token };
   } catch (e) {
     return { data: readCache(), problem: "offline" };
   }
+}
+
+const lastDate = (data) => data.weeks.flat().pop().date;
+
+// O ano escrito na configuração do widget. Vazio, inválido ou atual: null.
+function chosenYear(data) {
+  const text = String(args.widgetParameter || "").trim();
+  const year = Number(text);
+  return /^20\d\d$/.test(text) && year >= 2008 && year < Number(lastDate(data).slice(0, 4)) ? year : null;
+}
+
+// O quadro a mostrar. Sem internet, um ano antigo sai dos dados salvos; sem eles, fica o atual.
+async function loadBoard({ data, token }, family) {
+  const today = lastDate(data);
+  const year = family === "small" ? null : chosenYear(data);
+  let past = null;
+  if (year) {
+    try {
+      if (!token) throw new Error("Sem acesso ao GitHub");
+      past = Stats.parse((await query(token, yearQuery(year))).json);
+      fm.writeString(yearPath(year), JSON.stringify(past));
+    } catch (e) {
+      past = readCache(yearPath(year));
+    }
+  }
+  if (!past || past.login !== data.login) return Calendar.build(data.weeks.flat(), Number(today.slice(0, 4)), today);
+  const board = Calendar.build(past.weeks.flat(), year, today);
+  return { ...board, longest: Stats.streaks(board.weeks.flat()).longest };
 }
 
 function readPending() {
@@ -170,24 +207,33 @@ function localDate(date) {
   return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
 }
 
-function gridImage(weeks) {
-  const step = CELL + GAP;
+function gridImage(weeks, whole) {
+  const gap = whole ? 1 : GAP;
+  const step = whole ? (WIDE - 2 * EDGE + gap) / weeks.length : CELL + GAP;
+  const cell = step - gap;
+  const round = cell / 4;
+  const above = whole ? MONTHS_HEIGHT : 0;
   const today = localDate(new Date());
   const ctx = new DrawContext();
-  ctx.size = new Size(weeks.length * step - GAP + 2 * EDGE, 7 * step - GAP + 2 * EDGE);
+  ctx.size = new Size(weeks.length * step - gap + 2 * EDGE, above + 7 * step - gap + 2 * EDGE);
   ctx.opaque = false;
   ctx.respectScreenScale = true;
+  if (whole) {
+    ctx.setFont(Font.systemFont(9));
+    ctx.setTextColor(DIM);
+    for (const m of Stats.months(weeks)) ctx.drawText(m.label, new Point(EDGE + m.week * step, 0));
+  }
   weeks.forEach((week, x) => week.forEach((d) => {
     const left = EDGE + x * step;
-    const top = EDGE + d.weekday * step;
+    const top = above + EDGE + d.weekday * step;
     const p = new Path();
-    p.addRoundedRect(new Rect(left, top, CELL, CELL), 2.5, 2.5);
+    p.addRoundedRect(new Rect(left, top, cell, cell), round, round);
     ctx.addPath(p);
-    ctx.setFillColor(new Color(GREENS[d.level]));
+    ctx.setFillColor(d.future ? FUTURE : new Color(GREENS[d.level]));
     ctx.fillPath();
     if (d.date !== today) return;
     const border = new Path();
-    border.addRoundedRect(new Rect(left - 1, top - 1, CELL + 2, CELL + 2), 3.3, 3.3);
+    border.addRoundedRect(new Rect(left - 1, top - 1, cell + 2, cell + 2), 3.3, 3.3);
     ctx.addPath(border);
     ctx.setStrokeColor(TODAY);
     ctx.setLineWidth(0.6);
@@ -213,7 +259,7 @@ function badge(stack, icon, height, text, font) {
   label(stack, text, font, TEXT);
 }
 
-function buildWidget({ data, problem }, family) {
+function buildWidget({ data, problem, board }, family) {
   const w = new ListWidget();
   const bg = new LinearGradient();
   bg.colors = [new Color("#0b0d0c"), new Color("#0b0d0c"), new Color("#0a5c2c")];
@@ -242,12 +288,16 @@ function buildWidget({ data, problem }, family) {
   label(top, data.name, Font.semiboldSystemFont(13), TEXT);
   if (!small) {
     top.addSpacer();
-    label(top, `${nf(data.total)} no último ano`, Font.systemFont(11), DIM);
+    label(top, `${nf(board.total)} em ${board.year}`, Font.systemFont(11), DIM);
   }
-  w.addSpacer(7 - EDGE);
-  const img = w.addImage(gridImage(data.weeks.slice(small ? -10 : -23)));
+  // Só um ano antigo traz o próprio recorde.
+  const past = board.longest !== undefined;
+  if (past) w.addSpacer();
+  else w.addSpacer(7 - EDGE);
+  const img = w.addImage(gridImage(past ? board.weeks : Calendar.recent(board.weeks, small ? 10 : 23), past));
   img.centerAlignImage();
-  w.addSpacer(5 - EDGE);
+  if (past) w.addSpacer();
+  else w.addSpacer(5 - EDGE);
 
   const bottom = w.addStack();
   bottom.centerAlignContent();
@@ -256,7 +306,7 @@ function buildWidget({ data, problem }, family) {
   badge(bottom, flame, 17, small ? days(data.current) : `Sequência: ${days(data.current)}`, Font.mediumSystemFont(11));
   bottom.addSpacer();
   if (warn && !small) label(bottom, warn, Font.systemFont(11), TEXT);
-  else badge(bottom, CROWN, 13, small ? nf(data.longest) : `Recorde: ${days(data.longest)}`, Font.systemFont(11));
+  else badge(bottom, CROWN, 13, small ? nf(data.longest) : past ? `Recorde de ${board.year}: ${days(board.longest)}` : `Recorde: ${days(data.longest)}`, Font.systemFont(11));
   return w;
 }
 
@@ -270,6 +320,7 @@ if (!config.runsInWidget && (oldKey || result.problem === "no_token" || result.p
     await tell("Sem conexão com o GitHub. Tente de novo em instantes.");
   }
 }
+if (result.data) result.board = await loadBoard(result, config.widgetFamily);
 const widget = buildWidget(result, config.widgetFamily);
 if (config.runsInWidget) Script.setWidget(widget);
 else await widget.presentMedium();

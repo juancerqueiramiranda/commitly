@@ -5,7 +5,10 @@ use crate::login;
 use serde_json::{json, Value};
 use tauri::State;
 
-const QUERY: &str = "query { viewer { login name avatarUrl(size: 96) contributionsCollection { contributionCalendar { totalContributions weeks { contributionDays { date weekday contributionCount contributionLevel } } } } } }";
+const QUERY: &str = "query { viewer { login name avatarUrl(size: 96) contributionsCollection { contributionYears contributionCalendar { totalContributions weeks { contributionDays { date weekday contributionCount contributionLevel } } } } } }";
+
+/// Mesmo formato da busca principal, com datas de início e fim.
+const YEAR_QUERY: &str = "query($from: DateTime!, $to: DateTime!) { viewer { login name avatarUrl(size: 96) contributionsCollection(from: $from, to: $to) { contributionCalendar { totalContributions weeks { contributionDays { date weekday contributionCount contributionLevel } } } } } }";
 
 /// O GitHub desistiu da busca no meio, em geral porque ela é grande demais.
 pub const TOO_HEAVY: &str = "too_heavy";
@@ -99,6 +102,19 @@ pub async fn fetch_contributions(fetching: State<'_, Fetching>) -> Result<Value,
     Ok(ask(&fetching, json!({ "query": QUERY })).await?.0)
 }
 
+fn year_body(year: u16) -> Value {
+    json!({
+        "query": YEAR_QUERY,
+        "variables": { "from": format!("{year:04}-01-01T00:00:00Z"), "to": format!("{year:04}-12-31T23:59:59Z") },
+    })
+}
+
+/// Um ano inteiro do calendário, para as abas de ano.
+#[tauri::command]
+pub async fn fetch_year(year: u16, fetching: State<'_, Fetching>) -> Result<Value, String> {
+    Ok(ask(&fetching, year_body(year)).await?.0)
+}
+
 /// Só guarda o acesso depois que o GitHub o aceita.
 pub async fn save_and_fetch(access: Access) -> Result<Value, String> {
     let data = post(&access.token, &json!({ "query": QUERY })).await?;
@@ -121,6 +137,13 @@ mod tests {
             let access = Access { token: "gho_x".into(), refresh };
             assert_eq!(Access::from_secret(&access.to_secret()), access);
         }
+    }
+
+    #[test]
+    fn year_goes_from_january_to_december() {
+        let body = year_body(2025);
+        assert_eq!(body["variables"]["from"], "2025-01-01T00:00:00Z");
+        assert_eq!(body["variables"]["to"], "2025-12-31T23:59:59Z");
     }
 
     #[test]

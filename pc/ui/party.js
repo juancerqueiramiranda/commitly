@@ -251,7 +251,7 @@ const Party = (() => {
     });
     words({
       x: x + 26 * (1 - enter), from: record, to: plan.days, age: t - plan.land, pop: 0,
-      labels: ["Recorde do ano", "Novo recorde do ano"], tint: GOLD, show: enter * (1 - smooth(span(t, plan.leave - 0.08, plan.leave + 0.2))),
+      labels: ["Recorde", "Novo recorde"], tint: GOLD, show: enter * (1 - smooth(span(t, plan.leave - 0.08, plan.leave + 0.2))),
     });
     // Perto da borda de baixo o brilho some, para não cortar o contorno do painel.
     context.globalCompositeOperation = "destination-out";
