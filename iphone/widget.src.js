@@ -16,7 +16,7 @@ const EDGE = 2;
 const GREENS = ["#1f2522", "#0e4d2b", "#0b7a3b", "#22b14c", "#3be467"];
 const TEXT = new Color("#f1f5f2");
 const DIM = new Color("#9aa69e");
-const TODAY = new Color("#ffffff");
+const TODAY = new Color("#ffffff", 0.7);
 // Os mesmos desenhos do app no Windows, parados, porque widget não tem animação.
 const FLAME = "__ICON_chama-acesa__";
 const FLAME_OUT = "__ICON_chama-apagada__";
@@ -187,10 +187,10 @@ function gridImage(weeks) {
     ctx.fillPath();
     if (d.date !== today) return;
     const border = new Path();
-    border.addRoundedRect(new Rect(left - 0.75, top - 0.75, CELL + 1.5, CELL + 1.5), 3.25, 3.25);
+    border.addRoundedRect(new Rect(left - 1, top - 1, CELL + 2, CELL + 2), 3.3, 3.3);
     ctx.addPath(border);
     ctx.setStrokeColor(TODAY);
-    ctx.setLineWidth(1.5);
+    ctx.setLineWidth(0.6);
     ctx.strokePath();
   }));
   return ctx.getImage();

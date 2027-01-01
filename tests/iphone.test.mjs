@@ -71,7 +71,7 @@ test("borda branca só no dia de hoje, na última coluna", async () => {
   for (const [family, columns] of [["medium", 23], ["small", 10]]) {
     const r = await run({ family, counts: Array(size).fill(1), start: startDate(size) });
     assert.equal(r.borders.length, 1);
-    assert.ok(r.borders[0].x > (columns - 1) * 12.5); assert.equal(r.borders[0].y, 1.25 + new Date().getDay() * 12.5);
+    assert.ok(r.borders[0].x > (columns - 1) * 12.5); assert.equal(r.borders[0].y, 1 + new Date().getDay() * 12.5);
     assert.ok(r.image.w <= 293, "largura " + r.image.w);
   }
 });
