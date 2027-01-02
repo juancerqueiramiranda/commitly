@@ -6,6 +6,7 @@ mod hover;
 mod island;
 mod links;
 mod login;
+mod memory;
 mod ranking;
 
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
@@ -110,6 +111,9 @@ fn cursor_over(win: &WebviewWindow, size: (f64, f64)) -> tauri::Result<bool> {
 /// último movimento dele pode ainda estar na fila na primeira.
 const RELEASE_AT: [u32; 2] = [1, 4];
 
+/// Leituras com o painel fechado (uns 3 segundos) até o app devolver memória ao Windows.
+const SAVE_AFTER: u32 = 50;
+
 /// A janela tem sempre o tamanho do painel aberto. Fora da parte visível ela deixa
 /// o clique passar, então quem percebe o mouse é este laço, e não a página.
 fn watch_cursor(app: AppHandle) {
@@ -119,6 +123,7 @@ fn watch_cursor(app: AppHandle) {
     let mut away = false;
     let mut clickable = None;
     let mut inside = 0u32;
+    let mut closed = 0u32;
     for tick in 0u64.. {
         if tick % 16 == 0 {
             let _ = place(&win);
@@ -132,6 +137,14 @@ fn watch_cursor(app: AppHandle) {
         let over = cursor_over(&win, size).unwrap_or(false);
         if island.step(over, ui.pinned.load(Relaxed), away) {
             let _ = win.emit("open", island.open);
+        }
+        // Abrindo, a memória volta junto com a animação. Fechando, espera a animação acabar.
+        if island.open && closed >= SAVE_AFTER {
+            memory::save(&win, false);
+        }
+        closed = if island.open { 0 } else { closed.saturating_add(1) };
+        if closed == SAVE_AFTER {
+            memory::save(&win, true);
         }
         if clickable != Some(over && !away) {
             clickable = Some(over && !away);
