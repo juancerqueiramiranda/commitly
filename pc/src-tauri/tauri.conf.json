@@ -11,7 +11,8 @@
       "width": 680, "height": 240,
       "decorations": false, "transparent": true, "shadow": false,
       "alwaysOnTop": true, "skipTaskbar": true, "resizable": false,
-      "maximizable": false, "focus": false
+      "maximizable": false, "focus": false,
+      "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required --disable-gpu --in-process-gpu --enable-features=NetworkServiceInProcess2"
     }],
     "security": {
       "csp": "default-src 'self'; img-src 'self' https://avatars.githubusercontent.com; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost"

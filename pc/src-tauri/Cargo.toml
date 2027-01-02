@@ -20,6 +20,10 @@ tokio = { version = "1", features = ["sync", "time"] }
 keyring = { version = "3", features = ["windows-native"] }
 windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
 
+# As mesmas versões que o Tauri já usa, para não entrar nada novo no instalador.
+webview2-com = "0.39"
+windows-core = "0.62"
+
 [target.'cfg(not(windows))'.dependencies]
 keyring = "3"
 

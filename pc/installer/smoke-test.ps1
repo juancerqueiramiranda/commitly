@@ -100,6 +100,15 @@ try {
   (Save-Screen "3-com-o-mouse").Dispose()
   [void][Native]::SetCursorPos(5, 600)
   Wait-Panel $false 5 "fechou quando o mouse saiu"
+
+  # A placa de vídeo e a rede em processos próprios somavam uns 100 MB. Se o WebView2 parar de aceitar
+  # as opções do tauri.conf.json, o app continua funcionando e só este teste percebe.
+  $view = @(Get-CimInstance Win32_Process -Filter "Name = 'msedgewebview2.exe'" | Where-Object CommandLine -like "*app.commitly.widget*")
+  if (-not $view) { throw "Não achei os processos do WebView2" }
+  $extra = @($view | Where-Object CommandLine -match "--type=gpu-process|network\.mojom\.NetworkService")
+  if ($extra) { throw "O WebView2 abriu processos a mais: $($extra.CommandLine -join ' | ')" }
+  $memory = ($view + $app | ForEach-Object { (Get-Process -Id ($_.ProcessId ?? $_.Id)).PrivateMemorySize64 } | Measure-Object -Sum).Sum / 1MB
+  Write-Host ("ok: {0} processos do WebView2, {1:n0} MB reservados" -f $view.Count, $memory)
 }
 finally {
   if (-not $app.HasExited) { $app.Kill(); $app.WaitForExit() }
