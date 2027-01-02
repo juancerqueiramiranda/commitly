@@ -99,6 +99,22 @@ const Calendar = (() => {
   return { build, years, recent };
 })();
 
+// Medidas que caem em pixels inteiros da tela. Com o Windows em 125%, um quadradinho de 9 vira 11,25 pixels:
+// uns saem com 11, outros com 12, e os espaços entre eles também variam.
+const Pixels = (() => {
+  // `scale` é quantos pixels da tela cabem em 1px. Devolve o quadradinho, o espaço e o passo, na medida original.
+  function snap(cell, gap, scale) {
+    const space = Math.max(1, Math.round(gap * scale));
+    const step = Math.max(space + 1, Math.round((cell + gap) * scale));
+    return { cell: (step - space) / scale, gap: space / scale, step: step / scale };
+  }
+
+  // O navegador corta as casas finais. Sem esta sobra ínfima, 11 pixels virariam 10,98 e a diferença se somaria.
+  const css = (size) => `${(size + 0.002).toFixed(4)}px`;
+
+  return { snap, css };
+})();
+
 const ACCESS = "commitly.github";
 const PENDING = "commitly.login";
 // Client ID do Commitly no GitHub, o mesmo do Windows. É público, não é segredo.
@@ -303,9 +319,10 @@ function localDate(date) {
 }
 
 function gridImage(weeks, whole) {
-  const gap = whole ? 1 : GAP;
-  const step = whole ? (WIDE - 2 * EDGE + gap) / weeks.length : CELL + GAP;
-  const cell = step - gap;
+  const scale = Device.screenScale();
+  // O ano inteiro arredonda para baixo, para não passar da largura.
+  const fit = Math.floor(((WIDE - 2 * EDGE + 1) / weeks.length) * scale) / scale;
+  const { cell, gap, step } = whole ? Pixels.snap(fit - 1, 1, scale) : Pixels.snap(CELL, GAP, scale);
   const round = cell / 4;
   const above = whole ? MONTHS_HEIGHT : 0;
   const today = localDate(new Date());

@@ -38,6 +38,14 @@ declare module "@calendar" {
   export default Calendar;
 }
 
+declare module "@pixels" {
+  const Pixels: {
+    snap(cell: number, gap: number, scale: number): { cell: number; gap: number; step: number };
+    css(size: number): string;
+  };
+  export default Pixels;
+}
+
 declare module "@fontsource-variable/funnel-display";
 declare module "@fontsource-variable/funnel-sans";
 

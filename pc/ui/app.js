@@ -36,7 +36,7 @@ function renderBoard() {
   Years.draw();
   $("months").replaceChildren(...Stats.months(board.weeks).map((m) => {
     const s = document.createElement("span");
-    s.style.left = m.week * 11 + "px";
+    s.style.left = `calc(${m.week} * var(--step))`;
     s.textContent = m.label;
     return s;
   }));

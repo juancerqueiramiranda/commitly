@@ -208,9 +208,10 @@ function localDate(date) {
 }
 
 function gridImage(weeks, whole) {
-  const gap = whole ? 1 : GAP;
-  const step = whole ? (WIDE - 2 * EDGE + gap) / weeks.length : CELL + GAP;
-  const cell = step - gap;
+  const scale = Device.screenScale();
+  // O ano inteiro arredonda para baixo, para não passar da largura.
+  const fit = Math.floor(((WIDE - 2 * EDGE + 1) / weeks.length) * scale) / scale;
+  const { cell, gap, step } = whole ? Pixels.snap(fit - 1, 1, scale) : Pixels.snap(CELL, GAP, scale);
   const round = cell / 4;
   const above = whole ? MONTHS_HEIGHT : 0;
   const today = localDate(new Date());

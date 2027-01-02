@@ -6,7 +6,6 @@ import flameOut from "../../../iphone/icons/chama-apagada.png";
 
 const numbers = new Intl.NumberFormat("pt-BR");
 const plural = (n: number, one: string, many: string) => `${numbers.format(n)} ${n === 1 ? one : many}`;
-const COLUMN = 11;
 const WIDGET_WEEKS = 23;
 export const days = (n: number) => plural(n, "dia", "dias");
 
@@ -55,7 +54,7 @@ export function renderBoard(board: YearBoard, record: string): void {
   byId("months").replaceChildren(
     ...Stats.months(board.weeks).map(({ week, label }) => {
       const month = document.createElement("span");
-      month.style.left = `${week * COLUMN}px`;
+      month.style.left = `calc(${week} * var(--step))`;
       month.textContent = label;
       return month;
     }),
@@ -63,7 +62,8 @@ export function renderBoard(board: YearBoard, record: string): void {
   // Em telas estreitas o ano não cabe inteiro: fica à vista o último dia que já chegou.
   const arrived = board.weeks.filter((week) => week.some((day) => !day.future)).length;
   const frame = byId("year-frame");
-  frame.scrollLeft = (arrived + 1) * COLUMN - frame.clientWidth;
+  const step = Number.parseFloat(getComputedStyle(frame).getPropertyValue("--step"));
+  frame.scrollLeft = (arrived + 1) * step - frame.clientWidth;
 }
 
 export function renderWidget(data: Contributions): void {

@@ -10,19 +10,19 @@ const RENEWED = { access_token: "gho_novo", refresh_token: "ghr_novo" };
 const saved = (token, refresh) => JSON.stringify({ token, refresh });
 
 // API do Scriptable simulada. `valid` são os acessos que o GitHub aceita; `login`, as respostas dele à entrada, em ordem.
-async function run({ access = "t", pending = null, valid = ["t"], net = true, cache = null, inWidget = true, family = "medium", counts = Array(371).fill(1), login = [], taps = [], onSleep = () => {}, locked = false, start, year = null, past = null, files = {} }) {
+async function run({ access = "t", pending = null, valid = ["t"], net = true, cache = null, inWidget = true, family = "medium", counts = Array(371).fill(1), login = [], taps = [], onSleep = () => {}, locked = false, start, year = null, past = null, files = {}, screen = 2 }) {
   const keys = new Map(Object.entries({ "commitly.github": access, "commitly.login": pending }).filter(([, v]) => v !== null));
-  const out = { texts: [], icons: [], cells: 0, borders: [], file: cache, files: { ...files }, asked: [], keys, alerts: [], opened: [], posts: [], sleeps: [], copied: null };
+  const out = { texts: [], icons: [], cells: 0, rects: [], borders: [], file: cache, files: { ...files }, asked: [], keys, alerts: [], opened: [], posts: [], sleeps: [], copied: null };
   const answers = [...login];
   const choices = [...taps];
   const stack = () => ({ addText: (s) => (out.texts.push(s), {}), addSpacer() {}, centerAlignContent() {}, addStack: stack,
     addImage: (i) => (i.icon ? out.icons.push(i.icon) : out.image = i, { centerAlignImage() {} }), setPadding() {}, presentMedium: async () => { out.presented = true; } });
   const font = new Proxy({}, { get: () => () => ({}) });
   const env = {
-    Color: class {}, LinearGradient: class {}, Path: class { addRoundedRect(rect) { this.rect = rect; } }, Rect: class { constructor(x, y) { Object.assign(this, { x, y }); } }, Font: font,
+    Color: class {}, LinearGradient: class {}, Path: class { addRoundedRect(rect) { this.rect = rect; } }, Rect: class { constructor(x, y, w, h) { Object.assign(this, { x, y, w, h }); } }, Font: font,
     Size: class { constructor(w, h) { Object.assign(this, { w, h }); } },
-    DrawContext: class { addPath(p) { this.path = p; } setFillColor() {} setStrokeColor() {} setLineWidth() {} setFont() {} setTextColor() {} drawText(s) { out.texts.push(s); } strokePath() { out.borders.push(this.path.rect); } fillPath() { out.cells++; } getImage() { return this.size; } },
-    Point: class {}, args: { widgetParameter: year },
+    DrawContext: class { addPath(p) { this.path = p; } setFillColor() {} setStrokeColor() {} setLineWidth() {} setFont() {} setTextColor() {} drawText(s) { out.texts.push(s); } strokePath() { out.borders.push(this.path.rect); } fillPath() { out.cells++; out.rects.push(this.path.rect); } getImage() { return this.size; } },
+    Device: { screenScale: () => screen }, Point: class {}, args: { widgetParameter: year },
     ListWidget: class { constructor() { Object.assign(this, stack()); out.widget = this; } },
     FileManager: { local: () => ({ joinPath: (a, b) => a + b, documentsDirectory: () => "/", readString: (p) => (p.includes("-20") ? out.files[p] : out.file), writeString: (p, s) => { if (p.includes("-20")) out.files[p] = s; else out.file = s; } }) },
     Keychain: { contains: (k) => keys.has(k), get: (k) => { if (!keys.has(k)) throw new Error("vazio"); return keys.get(k); },
@@ -112,6 +112,13 @@ test("ano antigo sem internet usa o que foi salvo; sem nada salvo, mostra o atua
 test("ano atual, futuro ou texto sem sentido mostra o ano atual", async () => {
   for (const year of ["2027", "2031", "abc", "", "1999"]) {
     const r = await run({ year }); assert.ok(r.texts.includes("2 em 2027"), year); assert.equal(r.asked.length, 1);
+  }
+});
+test("quadradinhos caem em pixels inteiros do iPhone", async () => {
+  for (const screen of [2, 3]) for (const options of [{}, YEAR, { family: "small" }]) {
+    const r = await run({ ...options, screen });
+    assert.ok(r.image.w <= 293.01, "largura " + r.image.w);
+    for (const q of r.rects) for (const n of [q.x, q.y, q.w]) assert.ok(Math.abs(n * screen - Math.round(n * screen)) < 1e-6, String(n * screen));
   }
 });
 test("widget pequeno fica no ano atual", async () => assert.equal((await run({ ...YEAR, family: "small" })).asked.length, 1));

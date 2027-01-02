@@ -10,6 +10,7 @@ import "./styles/sections.css";
 import { setupCopy } from "./copyWidget";
 import { sampleContributions } from "./demo/data";
 import { setupIsland } from "./demo/island";
+import { setupPixels } from "./demo/pixels";
 import { setupRanking } from "./demo/ranking";
 import { renderTab, renderWidget } from "./demo/render";
 import { setupSettings } from "./demo/settings";
@@ -17,6 +18,7 @@ import { setupYears } from "./demo/years";
 import { highlightPlatform } from "./platform";
 
 const data = sampleContributions(new Date());
+setupPixels();
 renderTab(data);
 renderWidget(data);
 setupYears(data);

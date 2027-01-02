@@ -8,7 +8,6 @@
 .island[data-tab="line"]:not(.open) { background: var(--l3); border-radius: 0 0 4px 4px; }
 .island[data-tab="line"]:not(.open)::before, .island[data-tab="line"]:not(.open)::after { display: none; }
 [data-tab="small"] #tab-text, [data-tab="line"] .tab > span { display: none; }
-[data-tab="small"] .mini i { width: 6px; height: 6px; }
 
 /* Degradê nos quadradinhos da aba, no lugar dos dias da semana: escuro nas pontas e claro no meio. */
 [data-colors="fade"] .mini i:nth-child(1), [data-colors="fade"] .mini i:nth-child(7) { background: var(--l1) !important; }
