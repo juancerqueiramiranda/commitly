@@ -231,7 +231,8 @@ function gridImage(weeks, whole) {
     ctx.addPath(p);
     ctx.setFillColor(d.future ? FUTURE : new Color(GREENS[d.level]));
     ctx.fillPath();
-    if (d.date !== today) return;
+    // Com dados salvos de outro dia, hoje ainda está entre os dias que não chegaram.
+    if (d.date !== today || d.future) return;
     const border = new Path();
     border.addRoundedRect(new Rect(left - 1, top - 1, cell + 2, cell + 2), 3.3, 3.3);
     ctx.addPath(border);
