@@ -1,4 +1,9 @@
 /* Tamanhos, botões de vidro e configurações da demonstração. Iguais aos de pc/ui/style.css. */
+.island .panel {
+  /* Medidas dos botões de vidro. --px é um pixel da tela: sem arredondar, com a tela em 125% a folga de cima saía diferente da de baixo. */
+  --glass-h: round(24px, var(--px)); --pad: round(2px, var(--px)); --hair: max(var(--px), round(down, 1px, var(--px)));
+  --unit: round(38px, var(--px));
+}
 .island button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 .island button:focus-visible { outline: 2px solid var(--l4); outline-offset: 2px; }
 .island[data-panel="small"] { --zoom: calc(508 / 634); }
@@ -21,7 +26,7 @@
 .view-title { font-size: 16px; font-weight: 600; }
 .panel-foot { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
 .panel-foot .sample { flex: 1; min-width: 0; }
-.setting { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 28px; margin-top: 10px; }
+.setting { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: var(--glass-h); margin-top: round(14px, var(--px)); }
 #settings .sample { margin-top: 12px; }
 /* Reflexo de vidro embaixo. Herda os cantos da aba, para as duas bordas serem uma só.
    A máscara apaga o contorno nas laterais, que aparecia como um risco no canto de cima. */
@@ -29,23 +34,29 @@
 .open .shine { opacity: 1; transition: opacity .2s .14s; }
 
 /* Vidro: brilho em cima, borda clara e fundo translúcido sobre o próprio painel. */
-.icon, .glass, .sizes { background: #ffffff1f; border-radius: 10px; box-shadow: inset 0 1px 0 #ffffff66, inset 0 0 0 1px #ffffff1f; }
-.icon { flex: none; padding: 0; position: relative; display: grid; place-items: center; width: 28px; height: 24px; }
-.glass { padding: 3px 12px; font-size: 12px; }
+.icon, .glass, .sizes { height: var(--glass-h); background: #ffffff1f; border-radius: 10px; box-shadow: inset 0 var(--hair) 0 #ffffff66, inset 0 0 0 var(--hair) #ffffff1f; }
+.icon { flex: none; padding: 0; position: relative; display: grid; place-items: center; width: round(28px, var(--px)); }
+.glass { padding: 0 12px; font-size: 12px; line-height: var(--glass-h); }
 .icon, .glass { transition: background .18s, transform .25s cubic-bezier(.3, 1.6, .5, 1); }
 .icon:hover, .glass:hover { background: #ffffff3d; transform: scale(1.06); }
 .icon:active, .glass:active { transform: scale(.93); transition-duration: .08s; }
 .icon::after { content: attr(data-tip); position: absolute; right: 0; bottom: calc(100% + 5px); padding: 3px 8px; border-radius: 7px; background: #f1f5f2; color: #0b0d0c; font-size: 11px; white-space: nowrap; opacity: 0; transform: translateY(3px); pointer-events: none; transition: opacity .15s, transform .15s; }
 .icon:hover::after, .icon:focus-visible::after { opacity: 1; transform: none; }
 
-.sizes { position: relative; display: flex; padding: 2px; font-size: 12px; }
-.sizes button { white-space: nowrap; background: none; font-size: inherit; position: relative; padding: 2px 12px; border-radius: 8px; color: #dbe8df; transition: color .2s; }
+/* Em cada grupo as opções têm a mesma largura, dada por --option. */
+.sizes { position: relative; display: flex; flex: none; padding: var(--pad); font-size: 12px; line-height: calc(var(--glass-h) - 2 * var(--pad)); }
+.sizes button { white-space: nowrap; background: none; font-size: inherit; line-height: inherit; position: relative; width: var(--option); padding: 0; border-radius: 8px; color: #dbe8df; transition: color .2s; }
 .sizes button:hover, .sizes [aria-pressed="true"] { color: #fff; }
 /* O destaque desliza de uma opção para a outra. */
-.sizes::before { content: ""; position: absolute; top: 2px; bottom: 2px; left: var(--x, 2px); width: var(--w, 0); border-radius: 8px; background: linear-gradient(#ffffff59, #ffffff2b); box-shadow: inset 0 1px 0 #ffffff99, 0 1px 3px #0000004d; transition: left .32s cubic-bezier(.3, 1.35, .5, 1), width .32s cubic-bezier(.3, 1.35, .5, 1); }
+.sizes::before { content: ""; position: absolute; top: var(--pad); bottom: var(--pad); left: var(--x, var(--pad)); width: var(--w, 0); border-radius: 8px; background: linear-gradient(#ffffff59, #ffffff2b); box-shadow: inset 0 var(--hair) 0 #ffffff99, 0 1px 3px #0000004d; transition: left .32s cubic-bezier(.3, 1.35, .5, 1), width .32s cubic-bezier(.3, 1.35, .5, 1); }
+
+/* Os controles das configurações formam uma coluna: 6 unidades, divididas em duas ou três opções. */
+.setting .sizes { --option: calc(3 * var(--unit)); }
+.setting .sizes:has(:nth-child(3)) { --option: calc(2 * var(--unit)); }
 
 @media (max-width: 560px) {
   .setting { font-size: 12px; }
-  .sizes button { padding-inline: 7px; }
+  .setting .sizes { --unit: round(28px, var(--px)); }
 }
+@media (max-width: 340px) { .setting .sizes { --unit: round(25px, var(--px)); } }
 @media (prefers-reduced-motion: reduce) { .view > * { animation: none; } }

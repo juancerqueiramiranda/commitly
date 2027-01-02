@@ -1,4 +1,5 @@
 import type { CloseIsland } from "./island";
+import { slideTo } from "./pixels";
 import { byId } from "./render";
 
 const SAMPLE = "Dados de exemplo. No app, entram os seus.";
@@ -11,8 +12,7 @@ function choose(button: HTMLButtonElement): void {
   for (const option of group.querySelectorAll("button")) {
     option.setAttribute("aria-pressed", String(option === button));
   }
-  group.style.setProperty("--x", `${button.offsetLeft}px`);
-  group.style.setProperty("--w", `${button.offsetWidth}px`);
+  slideTo(button);
 }
 
 /** Os mesmos ajustes do app, valendo só para a demonstração. */

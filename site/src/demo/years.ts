@@ -1,6 +1,7 @@
 import Calendar from "@calendar";
 import Stats, { type Contributions } from "@stats";
 import { PAST_YEARS, allDays } from "./data";
+import { slideTo } from "./pixels";
 import { byId, days, renderBoard } from "./render";
 
 /** As abas de ano do app, com dados de exemplo. */
@@ -20,8 +21,7 @@ export function setupYears(data: Contributions): void {
     for (const option of tabs.querySelectorAll("button")) {
       option.setAttribute("aria-pressed", String(option === button));
     }
-    tabs.style.setProperty("--x", `${button.offsetLeft}px`);
-    tabs.style.setProperty("--w", `${button.offsetWidth}px`);
+    slideTo(button);
   };
 
   const buttons = Array.from({ length: PAST_YEARS + 1 }, (_, index) => {

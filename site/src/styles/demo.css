@@ -13,7 +13,7 @@
 .cells i.l4 { background: var(--l4); }
 
 .island {
-  --cell: 9px; --gap: 2px; --step: 11px; --side: 26px; --mini: 6px; --mini-gap: 3px;
+  --cell: 9px; --gap: 2px; --step: 11px; --side: 26px; --px: 1px; --mini: 6px; --mini-gap: 3px;
   --open-w: min(634px, calc(100vw - 28px)); --open-h: 222px; --zoom: 1; --tab-w: 92px; --tab-h: 20px;
   position: fixed; z-index: 10; top: 0; left: 50%; transform: translateX(-50%);
   width: var(--tab-w); height: var(--tab-h); font-size: 13px; line-height: 1.3;
@@ -45,15 +45,14 @@
 .panel {
   zoom: var(--zoom);
   position: absolute; top: 0; left: 50%; width: var(--open-w); height: var(--open-h); transform: translateX(-50%);
-  padding: 14px var(--side) 10px; opacity: 0; visibility: hidden; transition: opacity .1s, visibility 0s .1s;
+  padding: round(14px, var(--px)) var(--side) 10px; opacity: 0; visibility: hidden; transition: opacity .1s, visibility 0s .1s;
 }
 .open .panel { opacity: 1; visibility: visible; transition: opacity .2s .14s; }
-.panel-top { display: flex; justify-content: space-between; align-items: center; height: 28px; gap: 12px; }
+.panel-top { display: flex; justify-content: space-between; align-items: center; height: calc(var(--glass-h) + 2 * var(--pad)); gap: 12px; }
 .who { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 600; white-space: nowrap; }
 .who img { border-radius: 50%; }
 .panel-top #total { flex: 1; white-space: nowrap; }
-.years { flex: none; }
-.years button { padding-inline: 9px; }
+.years { --option: round(46px, var(--px)); }
 /* Em telas estreitas o ano rola para os lados; render.ts deixa à vista a parte mais recente. */
 .year { overflow-x: auto; scrollbar-width: none; margin-top: 8px; }
 .year > * { width: calc(54 * var(--step)); }

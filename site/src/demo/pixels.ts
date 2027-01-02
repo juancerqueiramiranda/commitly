@@ -11,6 +11,16 @@ function scaleOf(element: HTMLElement): number {
   return window.devicePixelRatio * (element.currentCSSZoom || 1);
 }
 
+/** Leva o destaque de vidro até a opção escolhida. offsetLeft e offsetWidth arredondam, e ele parava um pixel fora do lugar. */
+export function slideTo(button: HTMLElement): void {
+  const group = button.parentElement;
+  const own = button.getBoundingClientRect();
+  if (!group || !own.width) return;
+  const zoom = button.currentCSSZoom || 1;
+  group.style.setProperty("--x", Pixels.css((own.left - group.getBoundingClientRect().left) / zoom));
+  group.style.setProperty("--w", Pixels.css(own.width / zoom));
+}
+
 function setCells(element: HTMLElement, cell: number, gap: number): number {
   const fit = Pixels.snap(cell, gap, scaleOf(element));
   element.style.setProperty("--cell", Pixels.css(fit.cell));
@@ -26,6 +36,7 @@ export function setupPixels(): void {
 
   const apply = () => {
     const grid = setCells(panel, 9, 2);
+    panel.style.setProperty("--px", `${1 / scaleOf(panel)}px`);
     // Em telas estreitas a grade rola e as margens são fixas.
     if (window.innerWidth >= PANEL_WIDTH + 2 * PANEL_MARGIN) panel.style.setProperty("--side", `${(PANEL_WIDTH - grid) / 2}px`);
     else panel.style.removeProperty("--side");
