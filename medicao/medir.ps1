@@ -80,7 +80,9 @@ $frames = '(async () => { let n = 0, worst = 0, last = performance.now(); const 
 $cfg = Join-Path $env:APPDATA $id; New-Item -ItemType Directory -Force $cfg | Out-Null; Set-Content (Join-Path $cfg "configurado") ""
 $results = @()
 for ($round = 1; $round -le $Rounds; $round++) { foreach ($name in $names) {
-  $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-port=$Port " + $all[$name][0]
+  $extra = $all[$name][0]
+  if ($extra -notmatch "--disable-features") { $extra += " --disable-features=$std" }
+  $env:COMMITLY_ARGS = "--remote-debugging-port=$Port --autoplay-policy=no-user-gesture-required $extra"
   $env:COMMITLY_LOW = $all[$name][1]
   $app = Start-Process $Exe -PassThru
   try {

@@ -7,7 +7,7 @@
   "app": {
     "withGlobalTauri": true,
     "windows": [{
-      "label": "main", "title": "Commitly",
+      "label": "main", "create": false, "title": "Commitly",
       "width": 680, "height": 240,
       "decorations": false, "transparent": true, "shadow": false,
       "alwaysOnTop": true, "skipTaskbar": true, "resizable": false,

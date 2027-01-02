@@ -239,6 +239,9 @@ fn main() {
             let handle = app.handle().clone();
             let _ = first_run_autostart(&handle);
             tray(&handle)?;
+            let mut conf = app.config().app.windows[0].clone();
+            conf.additional_browser_args = std::env::var("COMMITLY_ARGS").ok();
+            tauri::WebviewWindowBuilder::from_config(&handle, &conf)?.build()?;
             std::thread::spawn(move || watch_cursor(handle));
             Ok(())
         })
