@@ -134,7 +134,7 @@ fn watch_cursor(app: AppHandle) {
         }
         let layout = *ui.layout.lock().unwrap();
         let size = if island.open { layout.panel } else { layout.tab };
-        let over = cursor_over(&win, size).unwrap_or(false);
+        let over = cursor_over(&win, size).unwrap_or(false) && std::env::var_os("COMMITLY_SEM_MOUSE").is_none();
         if island.step(over, ui.pinned.load(Relaxed), away) {
             let _ = win.emit("open", island.open);
         }

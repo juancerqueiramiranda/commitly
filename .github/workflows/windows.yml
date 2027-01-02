@@ -31,10 +31,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        nomes: ["base,low,inproc,inproc-low", "base,nogpu,nogpu-low", "base,netin,features,junto"]
+        nomes: ["base,nogpu-low", "nogpu-in-low,tudo"]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
         with: { name: medicao }
       - shell: pwsh
         run: ./medicao/medir.ps1 -Exe ./CommitlyMedicao.exe -Only ("${{ matrix.nomes }}" -split ",")
+      - uses: actions/upload-artifact@v4
+        with: { name: "telas-${{ strategy.job-index }}", path: "tela-*.png" }
