@@ -1,92 +1,40 @@
-# Monta o instalador em um Windows do GitHub e testa se ele instala, abre e fecha a aba.
-# Na main, publica em Releases quando a versão em pc/src-tauri/tauri.conf.json ainda não saiu.
-# O botão do site baixa sempre a versão mais recente.
-
+# Só desta branch: compara o uso de memória de cada ajuste.
 name: Instalador do Windows
-
 on:
-  push:
-    branches: [main]
-    paths: [pc/**, core/**, tests/**, package.json, .github/workflows/windows.yml]
-  pull_request:
-    paths: [pc/**, core/**, tests/**, package.json, .github/workflows/windows.yml]
   workflow_dispatch:
-
 permissions:
   contents: read
-
-concurrency:
-  group: windows-${{ github.ref }}
-  cancel-in-progress: false
-
 jobs:
   build:
-    name: Montar e testar
     runs-on: windows-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
-        with:
-          node-version: 22
+        with: { node-version: 22 }
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: pc/src-tauri -> target
+        with: { workspaces: pc/src-tauri -> target }
       - run: npm ci
-      - name: Testar os cálculos
-        run: npm test
-      - name: Testar o app
+      - run: npm run sync
+      - shell: pwsh
         run: |
-          npm run sync
-          cargo test --locked --manifest-path pc/src-tauri/Cargo.toml -- --include-ignored
-      - name: Gerar o instalador
-        run: npm run build:pc
-      - name: Instalar, abrir e desinstalar de verdade
-        shell: pwsh
-        run: ./pc/installer/smoke-test.ps1 -Setup saida/Commitly-Setup.exe -Shots telas
-      - name: Conferir que a prévia de aba do Chrome não fica presa
-        shell: pwsh
-        run: ./pc/installer/chrome-test.ps1 -Setup saida/Commitly-Setup.exe -Shots telas
-      - name: Conferir que atualizar não perde o login
-        shell: pwsh
-        run: |
-          # A 0.2.2 é do instalador antigo e as outras já são do Duck.
-          foreach ($old in "0.2.2", "0.2.3", "0.2.4") {
-            Invoke-WebRequest "https://github.com/juancerqueiramiranda/commitly/releases/download/v$old/Commitly-Setup.exe" -OutFile "antiga-$old.exe"
-            ./pc/installer/update-test.ps1 -Old "./antiga-$old.exe" -Setup saida/Commitly-Setup.exe
-          }
+          '{"identifier":"app.commitly.medicao","productName":"CommitlyMedicao"}' | Set-Content medicao.json
+          cd pc; npx tauri build --config ../medicao.json
+          Copy-Item src-tauri/target/release/commitly.exe ../CommitlyMedicao.exe
       - uses: actions/upload-artifact@v4
-        with:
-          name: Commitly-Setup
-          path: saida/Commitly-Setup.exe
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: telas-do-teste
-          path: telas
-
-  release:
-    name: Publicar
+        with: { name: medicao, path: CommitlyMedicao.exe }
+  medir:
     needs: build
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    runs-on: windows-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        nomes: ["base,low,inproc,inproc-low", "base,nogpu,nogpu-low", "base,netin,features,junto"]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
-        with:
-          name: Commitly-Setup
-      - name: Publicar a versão, se for nova
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          version="v$(jq -r .version pc/src-tauri/tauri.conf.json)"
-          if gh release view "$version" >/dev/null 2>&1; then
-            echo "::notice::A versão $version já saiu. Para publicar outra, aumente o número em tauri.conf.json."
-            exit 0
-          fi
-          gh release create "$version" Commitly-Setup.exe --target "$GITHUB_SHA" --latest \
-            --title "Commitly ${version#v}" --notes-file pc/installer/release-notes.md
+        with: { name: medicao }
+      - shell: pwsh
+        run: ./medicao/medir.ps1 -Exe ./CommitlyMedicao.exe -Only ("${{ matrix.nomes }}" -split ",")

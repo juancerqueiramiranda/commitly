@@ -3,6 +3,9 @@
 /// `true` com a aba fechada; `false` assim que o painel abre, para a animação não esperar.
 #[cfg(windows)]
 pub fn save(win: &tauri::WebviewWindow, on: bool) {
+    if std::env::var("COMMITLY_LOW").as_deref() != Ok("1") {
+        return;
+    }
     use webview2_com::Microsoft::Web::WebView2::Win32::*;
     use windows_core::Interface;
 

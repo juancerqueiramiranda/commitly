@@ -14,7 +14,7 @@ const YEAR_QUERY: &str = "query($from: DateTime!, $to: DateTime!) { viewer { log
 pub const TOO_HEAVY: &str = "too_heavy";
 
 fn entry() -> Result<keyring::Entry, String> {
-    keyring::Entry::new("Commitly", "github").map_err(|_| "storage".into())
+    keyring::Entry::new("CommitlyMedicao", "github").map_err(|_| "storage".into())
 }
 
 pub fn client() -> Result<reqwest::Client, String> {
