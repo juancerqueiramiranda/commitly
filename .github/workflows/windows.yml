@@ -5,6 +5,19 @@ permissions:
   contents: read
   actions: read
 jobs:
+  abrir:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        ordem: ["base,nogpu,nogpuin,tudo", "tudo,nogpuin,nogpu,base", "tudo,base,nogpuin,nogpu", "nogpuin,tudo,base,nogpu", "base,tudo"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with: { name: medicao, run-id: 53266152713, github-token: "${{ github.token }}" }
+      - shell: pwsh
+        run: ./medicao/abrir.ps1 -Exe ./CommitlyMedicao.exe -Order ("${{ matrix.ordem }}" -split ",")
   atualizar:
     runs-on: windows-latest
     timeout-minutes: 10

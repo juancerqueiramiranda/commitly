@@ -17,7 +17,8 @@ foreach ($round in 1..4) {
   if ($round -le 2) { Start-Process $Setup -ArgumentList "/S" -Wait }
   else { # pior caso: fecha a antiga a forca e abre a nova no mesmo instante
     $new = Join-Path $env:TEMP "nova.exe"; Copy-Item $script:kept $new -Force
-    Get-Process commitly | Stop-Process -Force; Copy-Item $new $exe -Force }
+    $p = Get-Process commitly; $p | Stop-Process -Force; $p.WaitForExit()
+    for ($n = 0; $n -lt 40; $n++) { try { Copy-Item $new $exe -Force; break } catch { Start-Sleep -Milliseconds 50 } } }
   $auto = [bool](Get-Process commitly -ErrorAction SilentlyContinue)
   if (-not $auto) { Start-Process $exe }
   Start-Sleep 12
