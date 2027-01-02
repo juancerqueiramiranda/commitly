@@ -9,6 +9,7 @@ const Streak = (() => {
   // No meio da animação, quando a chama já mudou de cor, o número muda junto.
   const IGNITE_TURN = 0.36;
   const flame = Flame.create($("flame"));
+  const button = Flame.create($("streaks-flame"));
   let current = null;
   let seen = null;
   let turning;
@@ -66,6 +67,7 @@ const Streak = (() => {
     if (isOpen()) {
       reveal();
       flame.run(true);
+      button.run(true);
     }
   }
 
@@ -73,6 +75,7 @@ const Streak = (() => {
     if (on && current && !$("board").hidden) reveal();
     // Fechar no meio da festa termina a cena, que escreve os números; por isso vem antes da limpeza.
     flame.run(on);
+    button.run(on);
     if (!on && seen) {
       clearTimeout(turning);
       $("record").classList.remove("new-record");

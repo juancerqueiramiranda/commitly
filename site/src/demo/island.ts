@@ -12,7 +12,7 @@ export type CloseIsland = () => void;
 export function setupIsland(): CloseIsland {
   const island = byId("island");
   const tab = byId("tab");
-  const flame = Flame.create(byId("flame"));
+  const flames = [byId("flame"), byId("streaks-flame")].map((canvas) => Flame.create(canvas));
   let closing: number | undefined;
   let touched = false;
   let lastPointer = "";
@@ -21,7 +21,7 @@ export function setupIsland(): CloseIsland {
 
   const setOpen = (open: boolean) => {
     window.clearTimeout(closing);
-    if (open !== island.classList.contains("open")) flame.run(open);
+    if (open !== island.classList.contains("open")) for (const flame of flames) flame.run(open);
     island.classList.toggle("open", open);
     tab.setAttribute("aria-expanded", String(open));
   };

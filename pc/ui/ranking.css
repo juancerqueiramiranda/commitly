@@ -1,3 +1,6 @@
+/* A chama da sequência, menor, no botão que abre o ranking dela. Sobe um pouco porque a folga do desenho fica em cima. */
+#streaks-flame { width: 19.25px; height: 22px; transform: translateY(-2px); }
+
 /* Tela dos rankings: pódio à esquerda, o resto da lista à direita. */
 .rank-tools { display: flex; align-items: center; gap: 8px; }
 .rank-title { display: flex; align-items: center; gap: 14px; }
