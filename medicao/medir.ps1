@@ -67,6 +67,8 @@ function Invoke-Page($js, $method = "Runtime.evaluate") {
 $fill = @'
 (async () => {
   for (let n = 0; n < 200 && !(document.readyState === "complete" && typeof accept === "function"); n++) await new Promise((r) => setTimeout(r, 100));
+  for (let n = 0; n < 100 && document.getElementById("setup").hidden; n++) await new Promise((r) => setTimeout(r, 100));
+  await new Promise((r) => setTimeout(r, 1000));
   const start = new Date(Date.UTC(2026, 0, 4)), weeks = [];
   for (let w = 0; w < 52; w++) weeks.push({ contributionDays: Array.from({ length: 7 }, (_, d) => {
     const at = new Date(start.getTime() + (w * 7 + d) * 864e5), count = (w * 5 + d * 3) % 9 + (w > 45 ? 1 : 0);
