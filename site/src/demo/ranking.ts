@@ -3,6 +3,7 @@ import FlameRing from "@ring";
 import Stats, { type Contributions, type Day } from "@stats";
 import { allDays } from "./data";
 import { OWNER, PEOPLE, calendarOf, type Group, type Person } from "./people";
+import { slideTo } from "./pixels";
 import { byId } from "./render";
 
 type Kind = "streak" | "commits";
@@ -178,8 +179,7 @@ export function setupRanking(data: Contributions): void {
       const on = button.dataset.period === period || button.dataset.group === group;
       button.setAttribute("aria-pressed", String(on));
       if (!on) continue;
-      button.parentElement?.style.setProperty("--x", `${button.offsetLeft}px`);
-      button.parentElement?.style.setProperty("--w", `${button.offsetWidth}px`);
+      slideTo(button);
     }
   };
 

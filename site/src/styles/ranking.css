@@ -13,6 +13,7 @@
   #ranking .best, #ranking .rank-tools .sample { display: none; }
   #ranking .rank-title { gap: 5px; }
   #rank-title { font-size: 14px; }
+  #ranking .sizes { --option: auto; }
   #ranking .sizes button { padding-inline: 5px; }
   #ranking .rank-tools .glass { padding-inline: 8px; }
   #ranking .leader { grid-template-columns: auto 1fr auto; gap: 6px; padding: 0 8px; font-size: 12px; }

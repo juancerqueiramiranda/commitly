@@ -2,7 +2,10 @@
 :root {
   --tab-w: 92px; --tab-h: 20px; --zoom: 1;
   --open-w: 634px; --open-h: 222px; --wide: 634px; --tall: 222px;
-  --cell: 9px; --gap: 2px; --step: 11px; --side: 26px; --mini: 6px; --mini-gap: 3px;
+  --cell: 9px; --gap: 2px; --step: 11px; --left: 26px; --right: 26px; --px: 1px; --mini: 6px; --mini-gap: 3px;
+  /* Medidas dos botões de vidro. --px é um pixel da tela: sem arredondar, com a tela em 125% a folga de cima saía diferente da de baixo. */
+  --glass-h: round(24px, var(--px)); --pad: round(2px, var(--px)); --hair: max(var(--px), round(down, 1px, var(--px)));
+  --unit: round(38px, var(--px));
   --bg: #0b0d0c; --text: #f1f5f2; --dim: #9aa69e;
   --l0: #1f2522; --l1: #0e4d2b; --l2: #0b7a3b; --l3: #22b14c; --l4: #3be467;
 }
@@ -44,11 +47,11 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--l4); outlin
 .mini:empty { display: none; }
 .mini i { width: var(--mini); height: var(--mini); }
 
-.panel { zoom: var(--zoom); position: absolute; top: 0; left: 50%; width: var(--open-w); height: var(--open-h); margin-left: calc(var(--open-w) / -2); padding: 14px var(--side) 10px; opacity: 0; visibility: hidden; transition: opacity .1s, visibility 0s .1s; }
+.panel { zoom: var(--zoom); position: absolute; top: 0; left: 50%; width: var(--open-w); height: var(--open-h); margin-left: calc(var(--open-w) / -2); padding: round(14px, var(--px)) var(--right) 10px var(--left); opacity: 0; visibility: hidden; transition: opacity .1s, visibility 0s .1s; }
 .island { overflow: visible; }
 .open .panel { opacity: 1; visibility: visible; transition: opacity .2s .14s; }
 
-header { display: flex; justify-content: space-between; align-items: center; height: 28px; }
+header { display: flex; justify-content: space-between; align-items: center; height: calc(var(--glass-h) + 2 * var(--pad)); }
 .who { min-width: 0; display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 600; }
 .who img { border-radius: 50%; background: var(--l0); }
 #name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -77,13 +80,13 @@ i.l3 { background: var(--l3) !important; } i.l4 { background: var(--l4) !importa
 .legend i:first-of-type { margin-left: 2px; }
 .legend i:last-of-type { margin-right: 2px; }
 .legend i { width: var(--cell); height: var(--cell); }
-footer { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+footer { display: flex; align-items: center; gap: round(6px, var(--px)); margin-top: 4px; }
 #status { flex: 1; min-width: 0; font-size: 11px; color: #c3d6ca; }
 
 /* Vidro: brilho em cima, borda clara e fundo translúcido sobre o próprio painel. */
-.icon, .glass, .sizes { background: #ffffff1f; border-radius: 10px; box-shadow: inset 0 1px 0 #ffffff66, inset 0 0 0 1px #ffffff1f; }
-.icon { position: relative; display: grid; place-items: center; width: 28px; height: 24px; }
-.glass { padding: 3px 12px; font-size: 12px; }
+.icon, .glass, .sizes { height: var(--glass-h); background: #ffffff1f; border-radius: 10px; box-shadow: inset 0 var(--hair) 0 #ffffff66, inset 0 0 0 var(--hair) #ffffff1f; }
+.icon { position: relative; display: grid; place-items: center; width: round(28px, var(--px)); }
+.glass { padding: 0 12px; font-size: 12px; line-height: var(--glass-h); }
 .icon, .glass { transition: background .18s, transform .25s cubic-bezier(.3, 1.6, .5, 1); }
 .icon:hover, .glass:hover { background: #ffffff3d; transform: scale(1.06); }
 .icon:active, .glass:active { transform: scale(.93); transition-duration: .08s; }
@@ -92,15 +95,21 @@ footer { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
 .icon:hover::after, .icon:focus-visible::after { opacity: 1; transform: none; }
 
 .panel h1 { font-size: 16px; font-weight: 600; }
-.setting { display: flex; justify-content: space-between; align-items: center; min-height: 28px; margin-top: 10px; }
-.sizes { position: relative; display: flex; padding: 2px; font-size: 12px; }
-.sizes button { position: relative; padding: 2px 12px; border-radius: 8px; color: #dbe8df; transition: color .2s; }
+.setting { display: flex; justify-content: space-between; align-items: center; height: var(--glass-h); margin-top: round(14px, var(--px)); }
+/* Em cada grupo as opções têm a mesma largura, dada por --option. */
+.sizes { position: relative; display: flex; flex: none; padding: var(--pad); font-size: 12px; line-height: calc(var(--glass-h) - 2 * var(--pad)); }
+.sizes button { position: relative; width: var(--option); border-radius: 8px; color: #dbe8df; transition: color .2s; }
 .sizes button:hover, .sizes [aria-pressed="true"] { color: #fff; }
 /* O destaque desliza de uma opção para a outra. */
-.sizes::before { content: ""; position: absolute; top: 2px; bottom: 2px; left: var(--x, 2px); width: var(--w, 0); border-radius: 8px; background: linear-gradient(#ffffff59, #ffffff2b); box-shadow: inset 0 1px 0 #ffffff99, 0 1px 3px #0000004d; transition: left .32s cubic-bezier(.3, 1.35, .5, 1), width .32s cubic-bezier(.3, 1.35, .5, 1); }
-.years { flex: none; }
-.years button { padding-inline: 9px; }
-.years .turn { padding-inline: 6px; }
+.sizes::before { content: ""; position: absolute; top: var(--pad); bottom: var(--pad); left: var(--x, var(--pad)); width: var(--w, 0); border-radius: 8px; background: linear-gradient(#ffffff59, #ffffff2b); box-shadow: inset 0 var(--hair) 0 #ffffff99, 0 1px 3px #0000004d; transition: left .32s cubic-bezier(.3, 1.35, .5, 1), width .32s cubic-bezier(.3, 1.35, .5, 1); }
+/* Os controles das configurações formam uma coluna: 6 unidades, divididas em duas ou três opções. */
+.setting .sizes { --option: calc(3 * var(--unit)); }
+.setting .sizes:has(:nth-child(3)) { --option: calc(2 * var(--unit)); }
+.setting .glass { width: calc(6 * var(--unit) + 2 * var(--pad)); }
+.setting .glass:hover { transform: scale(1.02); }
+.setting .glass:active { transform: scale(.98); }
+.years { --option: round(46px, var(--px)); }
+.years .turn { width: round(22px, var(--px)); }
 .years .turn:disabled { opacity: .3; cursor: default; }
 /* O ano escolhido pode estar fora das abas à vista. */
 .years.none::before { opacity: 0; }

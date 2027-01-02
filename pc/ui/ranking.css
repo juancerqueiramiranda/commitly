@@ -5,6 +5,8 @@
 .rank-tools { display: flex; align-items: center; gap: 8px; }
 .rank-title { display: flex; align-items: center; gap: 14px; }
 #rank-period[hidden] { display: none; }
+.rank-title .sizes { --option: round(64px, var(--px)); }
+.rank-title #rank-period { --option: round(48px, var(--px)); }
 .rank-body { display: grid; grid-template-columns: 262px 1fr; gap: 24px; height: 160px; margin-top: 8px; }
 .face { width: 24px; height: 24px; border-radius: 50%; background: var(--l0); flex: none; }
 .rank-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

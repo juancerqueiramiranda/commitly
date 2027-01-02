@@ -20,10 +20,14 @@ const Size = (() => {
   } catch { localStorage.removeItem(KEY); }
 
   // Leva o destaque de vidro até a opção escolhida. Escondido, o botão não tem medida.
+  // offsetLeft e offsetWidth arredondam, e o destaque parava um pixel fora do lugar.
   function slide(button) {
-    if (!button.offsetWidth) return;
-    button.parentElement.style.setProperty("--x", button.offsetLeft + "px");
-    button.parentElement.style.setProperty("--w", button.offsetWidth + "px");
+    const group = button.parentElement;
+    const [own, all] = [button.getBoundingClientRect(), group.getBoundingClientRect()];
+    if (!own.width) return;
+    const zoom = PANELS[choice.panel];
+    group.style.setProperty("--x", Pixels.css((own.left - all.left) / zoom));
+    group.style.setProperty("--w", Pixels.css(own.width / zoom));
   }
 
   // Com a tela em 125% ou 150%, 634px viram meio pixel e a borda borra. Aqui a medida
@@ -34,14 +38,21 @@ const Size = (() => {
     return [(Math.round((width * scale - odd) / 2) * 2 + odd) / scale, Math.round(height * scale) / scale];
   }
 
-  /** Quadradinhos e espaços iguais em qualquer escala. As margens se ajustam para o resto alinhar com a grade. */
-  function fitCells(css, zoom) {
+  /** Quadradinhos e espaços iguais em qualquer escala. As margens se ajustam para o resto alinhar com a grade
+      e começar em um pixel inteiro: o painel é centralizado na aba e pode cair no meio de um. */
+  function fitCells(css, zoom, width) {
     const grid = Pixels.snap(...GRID, window.devicePixelRatio * zoom);
     const mini = Pixels.snap(...(MINI[choice.tab] ?? MINI.normal), window.devicePixelRatio);
     css.setProperty("--cell", Pixels.css(grid.cell));
     css.setProperty("--gap", Pixels.css(grid.gap));
     css.setProperty("--step", Pixels.css(grid.step));
-    css.setProperty("--side", (PANEL[0] - WEEKS * grid.step + grid.gap) / 2 + "px");
+    const scale = window.devicePixelRatio * zoom;
+    const board = WEEKS * grid.step - grid.gap;
+    const outside = (width / zoom - PANEL[0]) / 2;
+    const left = Math.floor((width / zoom - board) / 2 * scale + 0.01) / scale;
+    css.setProperty("--left", Pixels.css(left - outside));
+    css.setProperty("--right", Pixels.css(width / zoom - board - left - outside));
+    css.setProperty("--px", 1 / scale + "px");
     css.setProperty("--mini", Pixels.css(mini.cell));
     css.setProperty("--mini-gap", Pixels.css(mini.gap));
   }
@@ -60,7 +71,7 @@ const Size = (() => {
     css.setProperty("--wide", panel[0] + "px");
     css.setProperty("--tall", panel[1] + "px");
     css.setProperty("--zoom", zoom);
-    fitCells(css, zoom);
+    fitCells(css, zoom, panel[0]);
     invoke("set_layout", { tab, panel });
     for (const b of document.querySelectorAll("[data-size]")) {
       const [part, value] = b.dataset.size.split(":");
