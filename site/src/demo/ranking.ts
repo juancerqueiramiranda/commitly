@@ -1,37 +1,18 @@
 import FlameRing from "@ring";
 import type { Contributions, Day } from "@stats";
+import { COMMITTERS, RUNNERS, type Group, type Person } from "./people";
 import { byId } from "./render";
 
 type Kind = "streak" | "commits";
 type Period = "month" | "year";
 
-interface Score {
-  total: number;
-  best: number;
+/** Uma linha do ranking: a pessoa, o número que vale e o detalhe ao lado. */
+interface Entry {
+  person: Person;
+  main: string;
+  extra: string;
 }
 
-interface Person {
-  name: string;
-  streak: number;
-  record: number;
-  /** Ritmo de commits comparado ao do dono do quadro. */
-  pace: number;
-  color: string;
-  friend: boolean;
-}
-
-/** O primeiro lugar é o dono do quadro de exemplo, com a sequência dele. */
-const OTHERS: Person[] = [
-  { name: "David", streak: 19, record: 31, pace: 0.9, color: "#8fd3ff", friend: true },
-  { name: "João", streak: 16, record: 22, pace: 0.82, color: "#ffc98a", friend: true },
-  { name: "Larissa", streak: 14, record: 28, pace: 0.55, color: "#ffb3c1", friend: true },
-  { name: "Vinicius", streak: 12, record: 12, pace: 0.74, color: "#d9b8ff", friend: true },
-  { name: "Thiago", streak: 9, record: 17, pace: 0.66, color: "#f2e58f", friend: true },
-  { name: "Clara", streak: 7, record: 25, pace: 0.47, color: "#b8f0c8", friend: true },
-  { name: "Miguel", streak: 5, record: 11, pace: 0.39, color: "#ffc98a", friend: false },
-  { name: "Cora", streak: 3, record: 14, pace: 0.3, color: "#8fd3ff", friend: false },
-  { name: "Nicolas", streak: 2, record: 8, pace: 0.2, color: "#d9b8ff", friend: false },
-];
 const TITLES: Record<Kind, string> = { streak: "Sequência", commits: "Commits" };
 /** Quem venceu o mês e o ano que já acabaram, neste exemplo. */
 const WINNERS: Record<Period, { name: string; total: number }> = {
@@ -41,14 +22,27 @@ const WINNERS: Record<Period, { name: string; total: number }> = {
 const PODIUM = 3;
 const numbers = new Intl.NumberFormat("pt-BR");
 
-function isPeriod(value: string | undefined): value is Period {
-  return value === "month" || value === "year";
+const isPeriod = (value: string | undefined): value is Period => value === "month" || value === "year";
+const isGroup = (value: string | undefined): value is Group => value === "friends" || value === "everyone";
+
+/** A sequência de todos, com o dono do quadro na frente. */
+function streakEntries(data: Contributions, group: Group): Entry[] {
+  const owner = { name: "Juan", color: "", streak: data.current, record: data.longest, friend: true };
+  return [owner, ...RUNNERS]
+    .filter(({ friend }) => friend || group === "everyone")
+    .map((person) => ({ person, main: `${person.streak} dias`, extra: `recorde: ${person.record}` }));
 }
 
-/** A soma e o melhor dia das datas que começam com `period`. */
-function ownerScore(days: Day[], period: string): Score {
+/** Os commits das datas que começam com `period`, no ritmo de cada pessoa. */
+function commitEntries(days: Day[], group: Group, period: string): Entry[] {
   const counts = days.filter((day) => day.date.startsWith(period)).map((day) => day.count);
-  return { total: counts.reduce((sum, count) => sum + count, 0), best: Math.max(0, ...counts) };
+  const total = counts.reduce((sum, count) => sum + count, 0);
+  const best = Math.max(0, ...counts);
+  return COMMITTERS.filter(({ lists }) => lists.includes(group)).map((person) => ({
+    person,
+    main: numbers.format(Math.round(total * person.pace)),
+    extra: `melhor dia: ${Math.round(best * person.pace)}`,
+  }));
 }
 
 function part(className: string, text = ""): HTMLElement {
@@ -82,10 +76,7 @@ function crown(): Node {
   return box.content;
 }
 
-/** Os textos de uma pessoa: o número que vale e o detalhe ao lado. */
-type Texts = (person: Person) => { main: string; extra: string };
-
-function podiumPlace(person: Person, index: number, kind: Kind, texts: Texts): HTMLElement {
+function podiumPlace({ person, main }: Entry, index: number, kind: Kind): HTMLElement {
   const place = document.createElement("li");
   place.className = `place p${index + 1}`;
   if (index === 0 && kind === "commits") place.append(crown());
@@ -96,14 +87,13 @@ function podiumPlace(person: Person, index: number, kind: Kind, texts: Texts): H
     place.append(ring);
     FlameRing.start(ring);
   }
-  place.append(face(person), part("rank-name", person.name), part("step", texts(person).main));
+  place.append(face(person), part("rank-name", person.name), part("step", main));
   return place;
 }
 
-function line(person: Person, index: number, texts: Texts): HTMLElement {
+function line({ person, main, extra }: Entry, index: number): HTMLElement {
   const row = document.createElement("li");
   row.className = "line";
-  const { main, extra } = texts(person);
   row.append(
     part("pos", String(index + PODIUM + 1)),
     face(person),
@@ -114,9 +104,9 @@ function line(person: Person, index: number, texts: Texts): HTMLElement {
   return row;
 }
 
-function winnerRow(people: Person[], period: Period, today: string): HTMLElement[] {
+function winnerRow(entries: Entry[], period: Period, today: string): HTMLElement[] {
   const { name, total } = WINNERS[period];
-  const person = people.find((candidate) => candidate.name === name);
+  const person = entries.find((entry) => entry.person.name === name)?.person;
   if (!person) return [];
   const year = Number(today.slice(0, 4));
   const before = new Date(year, Number(today.slice(5, 7)) - 2, 15);
@@ -134,31 +124,24 @@ export function setupRanking(data: Contributions): void {
   const board = byId("board");
   const list = byId("rank-list");
   const buttons = [...ranking.querySelectorAll<HTMLButtonElement>("[data-group], [data-period]")];
-  const owner: Person = { name: "Juan", streak: data.current, record: data.longest, pace: 1, color: "", friend: true };
-  const everyone = [owner, ...OTHERS];
   const days = data.weeks.flat();
   const today = days.at(-1)?.date ?? "";
   let kind: Kind = "streak";
   let period: Period = "month";
-  let friendsOnly = true;
+  let group: Group = "friends";
 
   const draw = () => {
-    const score = ownerScore(days, today.slice(0, period === "month" ? 7 : 4));
-    const people = everyone.filter((person) => person.friend || !friendsOnly);
-    if (kind === "commits") people.sort((a, b) => b.pace - a.pace);
-    const texts: Texts = ({ streak, record, pace }) =>
-      kind === "streak"
-        ? { main: `${streak} dias`, extra: `recorde: ${record}` }
-        : { main: numbers.format(Math.round(score.total * pace)), extra: `melhor dia: ${Math.round(score.best * pace)}` };
+    const since = today.slice(0, period === "month" ? 7 : 4);
+    const entries = kind === "streak" ? streakEntries(data, group) : commitEntries(days, group, since);
 
     byId("rank-title").textContent = TITLES[kind];
     byId("rank-period").hidden = kind === "streak";
-    byId("podium").replaceChildren(...people.slice(0, PODIUM).map((person, index) => podiumPlace(person, index, kind, texts)));
-    byId("rank-winner").replaceChildren(...(kind === "commits" ? winnerRow(people, period, today) : []));
-    list.replaceChildren(...people.slice(PODIUM).map((person, index) => line(person, index, texts)));
+    byId("podium").replaceChildren(...entries.slice(0, PODIUM).map((entry, index) => podiumPlace(entry, index, kind)));
+    byId("rank-winner").replaceChildren(...(kind === "commits" ? winnerRow(entries, period, today) : []));
+    list.replaceChildren(...entries.slice(PODIUM).map(line));
     list.scrollTop = 0;
     for (const button of buttons) {
-      const on = button.dataset.period === period || button.dataset.group === (friendsOnly ? "friends" : "everyone");
+      const on = button.dataset.period === period || button.dataset.group === group;
       button.setAttribute("aria-pressed", String(on));
       if (!on) continue;
       button.parentElement?.style.setProperty("--x", `${button.offsetLeft}px`);
@@ -180,7 +163,7 @@ export function setupRanking(data: Contributions): void {
   for (const button of buttons) {
     button.addEventListener("click", () => {
       if (isPeriod(button.dataset.period)) period = button.dataset.period;
-      if (button.dataset.group) friendsOnly = button.dataset.group === "friends";
+      if (isGroup(button.dataset.group)) group = button.dataset.group;
       draw();
     });
   }
