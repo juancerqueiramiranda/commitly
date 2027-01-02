@@ -1,3 +1,4 @@
+import Flame from "@flame";
 import FlameRing from "@ring";
 import type { Contributions, Day } from "@stats";
 import { COMMITTERS, RUNNERS, type Group, type Person } from "./people";
@@ -15,10 +16,7 @@ interface Entry {
 
 const TITLES: Record<Kind, string> = { streak: "Sequência", commits: "Commits" };
 /** Quem venceu o mês e o ano que já acabaram, neste exemplo. */
-const WINNERS: Record<Period, { name: string; total: number }> = {
-  month: { name: "David", total: 214 },
-  year: { name: "João", total: 1932 },
-};
+const WINNERS: Record<Period, string> = { month: "David", year: "João" };
 const PODIUM = 3;
 const numbers = new Intl.NumberFormat("pt-BR");
 
@@ -104,17 +102,38 @@ function line({ person, main, extra }: Entry, index: number): HTMLElement {
   return row;
 }
 
-function winnerRow(entries: Entry[], period: Period, today: string): HTMLElement[] {
-  const { name, total } = WINNERS[period];
-  const person = entries.find((entry) => entry.person.name === name)?.person;
-  if (!person) return [];
-  const year = Number(today.slice(0, 4));
-  const before = new Date(year, Number(today.slice(5, 7)) - 2, 15);
-  const when = period === "year" ? String(year - 1) : before.toLocaleDateString("pt-BR", { month: "long" });
+/** O mês por extenso ou o ano, a partir do começo de uma data. */
+const periodName = (period: string) =>
+  period.length === 4 ? period : new Date(`${period}-15T12:00:00`).toLocaleDateString("pt-BR", { month: "long" });
+
+function smallFlame(): HTMLElement {
+  const canvas = document.createElement("canvas");
+  canvas.className = "flame";
+  canvas.width = 84;
+  canvas.height = 96;
+  Flame.paint(canvas, 0.3);
+  return canvas;
+}
+
+/** Quem está em primeiro aparece também no alto da lista. */
+function leaderRow({ person, main }: Entry, kind: Kind, since: string): HTMLElement {
   const row = document.createElement("div");
-  row.className = "winner";
-  row.append(crown(), part("when", `Venceu ${when}`), face(person), part("rank-name", name), part("days", numbers.format(total)));
-  return [row];
+  row.className = kind === "streak" ? "leader burning" : "leader";
+  const when = kind === "streak" ? "1º lugar" : `1º em ${periodName(since)}`;
+  row.append(kind === "streak" ? smallFlame() : crown(), part("when", when), face(person), part("rank-name", person.name), part("days", main));
+  return row;
+}
+
+/** Quem venceu o mês ou o ano que já acabou, no canto do pódio. */
+function pastWinner(period: Period, today: string): HTMLElement {
+  const [year = 0, month = 1] = today.split("-").map(Number);
+  const before = month === 1 ? `${year - 1}-12` : `${year}-${String(month - 1).padStart(2, "0")}`;
+  const item = document.createElement("li");
+  item.className = "past";
+  const name = document.createElement("b");
+  name.textContent = WINNERS[period];
+  item.append(`Venceu ${periodName(period === "year" ? String(year - 1) : before)}`, name);
+  return item;
 }
 
 /** Os rankings do app com pessoas de exemplo. */
@@ -137,7 +156,8 @@ export function setupRanking(data: Contributions): void {
     byId("rank-title").textContent = TITLES[kind];
     byId("rank-period").hidden = kind === "streak";
     byId("podium").replaceChildren(...entries.slice(0, PODIUM).map((entry, index) => podiumPlace(entry, index, kind)));
-    byId("rank-winner").replaceChildren(...(kind === "commits" ? winnerRow(entries, period, today) : []));
+    if (kind === "commits") byId("podium").append(pastWinner(period, today));
+    byId("rank-leader").replaceChildren(...entries.slice(0, 1).map((entry) => leaderRow(entry, kind, since)));
     list.replaceChildren(...entries.slice(PODIUM).map(line));
     list.scrollTop = 0;
     for (const button of buttons) {

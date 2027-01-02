@@ -52,6 +52,8 @@ declare module "@fontsource-variable/funnel-sans";
 declare module "@flame" {
   const Flame: {
     create(canvas: HTMLElement): { run(on: boolean): void };
+    /** Desenha a chama acesa em um instante. */
+    paint(canvas: HTMLCanvasElement, t: number): void;
   };
   export default Flame;
 }

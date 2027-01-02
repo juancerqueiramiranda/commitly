@@ -66,16 +66,41 @@ const Ranking = (() => {
     return node;
   }
 
-  /** Quem ganhou o mês ou o ano que já acabou. */
-  function winner(p, when) {
+  // O mês por extenso ou o ano, a partir do começo de uma data.
+  const periodName = (period) =>
+    period.length === 4 ? period : new Date(`${period}-15T12:00:00`).toLocaleDateString("pt-BR", { month: "long" });
+
+  // Uma chama parada, para a linha do alto não disputar atenção com a do pódio.
+  function smallFlame() {
+    const canvas = el("canvas", "flame");
+    canvas.width = 84;
+    canvas.height = 96;
+    Flame.paint(canvas, 0.3);
+    return canvas;
+  }
+
+  /** Quem está em primeiro aparece também no alto da lista. */
+  function leader(p, period) {
+    if (!p.current && !p.total) return;
+    const { node, face, name } = person(p, "leader");
+    const streak = choice.kind === "streak";
+    node.classList.toggle("burning", streak);
+    const when = streak ? "1º lugar" : `1º em ${periodName(period)}`;
+    node.append(streak ? smallFlame() : crown(), el("span", "when", when), face, name, el("span", "days", SCORE[choice.kind].main(p)));
+    $("rank-leader").replaceChildren(node);
+  }
+
+  /** Quem ganhou o mês ou o ano que já acabou, no canto do pódio. */
+  function winner(p, period) {
     if (!p?.total) return;
-    const { node, face, name } = person(p, "winner");
-    node.append(crown(), el("span", "when", `Venceu ${when}`), face, name, el("span", "days", nf.format(p.total)));
-    $("rank-winner").replaceChildren(node);
+    const { node, name } = person(p, "past");
+    node.append(`Venceu ${periodName(period)}`, el("b", "", name.textContent));
+    node.title = `${nf.format(p.total)} contribuições. ${node.title}`;
+    $("podium").append(node);
   }
 
   function message(text, ...buttons) {
-    for (const part of ["podium", "rank-list", "rank-winner"]) $(part).replaceChildren();
+    for (const part of ["podium", "rank-list", "rank-leader"]) $(part).replaceChildren();
     $("rank-message").replaceChildren(el("p", "", text));
     if (buttons.length) {
       const row = el("div", "row");
@@ -105,7 +130,8 @@ const Ranking = (() => {
       return false;
     }
     $("rank-message").hidden = true;
-    $("rank-winner").replaceChildren();
+    $("rank-leader").replaceChildren();
+    leader(people[0], period);
     $("podium").replaceChildren(...people.slice(0, PODIUM).map(podium));
     $("rank-list").replaceChildren(...people.slice(PODIUM).map(line));
     $("rank-list").querySelector(".me")?.scrollIntoView({ block: "center" });
@@ -144,8 +170,7 @@ const Ranking = (() => {
       if (mine !== turn || !draw(result, today.slice(0, monthly ? 7 : 4)) || choice.kind === "streak") return;
       if (!monthly) return lastYear(mine, Number(today.slice(0, 4)) - 1);
       const month = RankingOrder.lastMonth(today);
-      const name = new Date(`${month}-15T12:00:00`).toLocaleDateString("pt-BR", { month: "long" });
-      winner(RankingOrder.order(result, "commits", month)[0], name);
+      winner(RankingOrder.order(result, "commits", month)[0], month);
     } catch (e) {
       if (mine === turn) message(problem(e), button("Tentar de novo", "glass", load));
     }
@@ -155,7 +180,7 @@ const Ranking = (() => {
   async function lastYear(mine, year) {
     try {
       const result = await search(year);
-      if (mine === turn) winner(RankingOrder.champion(result), year);
+      if (mine === turn) winner(RankingOrder.champion(result), String(year));
     } catch { /* Sem o ano passado, só falta a linha de quem venceu. */ }
   }
 
