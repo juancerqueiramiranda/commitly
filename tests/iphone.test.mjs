@@ -10,21 +10,21 @@ const RENEWED = { access_token: "gho_novo", refresh_token: "ghr_novo" };
 const saved = (token, refresh) => JSON.stringify({ token, refresh });
 
 // API do Scriptable simulada. `valid` são os acessos que o GitHub aceita; `login`, as respostas dele à entrada, em ordem.
-async function run({ access = "t", pending = null, valid = ["t"], net = true, cache = null, inWidget = true, family = "medium", counts = Array(371).fill(1), login = [], taps = [], onSleep = () => {}, locked = false, start, year = null, past = null, files = {}, screen = 2 }) {
+async function run({ access = "t", pending = null, valid = ["t"], net = true, cache = null, inWidget = true, family = "medium", counts = Array(371).fill(1), login = [], taps = [], onSleep = () => {}, locked = false, start, action = null, buttons = true, past = null, files = {}, screen = 2 }) {
   const keys = new Map(Object.entries({ "commitly.github": access, "commitly.login": pending }).filter(([, v]) => v !== null));
-  const out = { texts: [], icons: [], cells: 0, rects: [], borders: [], file: cache, files: { ...files }, asked: [], keys, alerts: [], opened: [], posts: [], sleeps: [], copied: null };
+  const out = { texts: [], icons: [], actions: [], cells: 0, rects: [], borders: [], file: cache, files: { ...files }, asked: [], keys, alerts: [], opened: [], posts: [], sleeps: [], copied: null };
   const answers = [...login];
   const choices = [...taps];
-  const stack = () => ({ addText: (s) => (out.texts.push(s), {}), addSpacer() {}, centerAlignContent() {}, addStack: stack,
+  const stack = () => ({ ...(buttons && { setAction: (name, { id }) => out.actions.push([name, id]) }), addText: (s) => (out.texts.push(s), {}), addSpacer() {}, centerAlignContent() {}, addStack: stack,
     addImage: (i) => (i.icon ? out.icons.push(i.icon) : out.image = i, { centerAlignImage() {} }), setPadding() {}, presentMedium: async () => { out.presented = true; } });
   const font = new Proxy({}, { get: () => () => ({}) });
   const env = {
     Color: class {}, LinearGradient: class {}, Path: class { addRoundedRect(rect) { this.rect = rect; } }, Rect: class { constructor(x, y, w, h) { Object.assign(this, { x, y, w, h }); } }, Font: font,
     Size: class { constructor(w, h) { Object.assign(this, { w, h }); } },
     DrawContext: class { addPath(p) { this.path = p; } setFillColor() {} setStrokeColor() {} setLineWidth() {} setFont() {} setTextColor() {} drawText(s) { out.texts.push(s); } strokePath() { out.borders.push(this.path.rect); } fillPath() { out.cells++; out.rects.push(this.path.rect); } getImage() { return this.size; } },
-    Device: { screenScale: () => screen }, Point: class {}, args: { widgetParameter: year },
+    Device: { screenScale: () => screen }, Point: class {}, args: { widgetAction: action },
     ListWidget: class { constructor() { Object.assign(this, stack()); out.widget = this; } },
-    FileManager: { local: () => ({ joinPath: (a, b) => a + b, documentsDirectory: () => "/", readString: (p) => (p.includes("-20") ? out.files[p] : out.file), writeString: (p, s) => { if (p.includes("-20")) out.files[p] = s; else out.file = s; } }) },
+    FileManager: { local: () => ({ joinPath: (a, b) => a + b, documentsDirectory: () => "/", readString: (p) => (p.includes("-") ? out.files[p] : out.file), writeString: (p, s) => { if (p.includes("-")) out.files[p] = s; else out.file = s; } }) },
     Keychain: { contains: (k) => keys.has(k), get: (k) => { if (!keys.has(k)) throw new Error("vazio"); return keys.get(k); },
       set: (k, v) => { if (locked) throw new Error("bloqueado"); keys.set(k, v); }, remove: (k) => keys.delete(k) },
     Request: class {
@@ -36,7 +36,7 @@ async function run({ access = "t", pending = null, valid = ["t"], net = true, ca
           if (valid.includes(this.headers.Authorization.slice(7))) {
             const { query } = JSON.parse(this.body);
             out.asked.push(query);
-            return query.includes("from:") ? past : payload(counts, start);
+            return query.includes("from:") ? past : withYears(payload(counts, start));
           }
           this.response.statusCode = 401;
           return { message: "Bad credentials" };
@@ -63,7 +63,7 @@ async function run({ access = "t", pending = null, valid = ["t"], net = true, ca
 test("widget médio cabe na largura e mostra os números", async () => {
   const r = await run({});
   assert.ok(r.set); assert.ok(r.image.w <= 293, "largura " + r.image.w); assert.equal(r.cells, 23 * 7 - 5);
-  assert.ok(r.texts.includes("2 em 2027")); assert.ok(r.texts.includes("Sequência: 371 dias"));
+  assert.ok(r.texts.includes("2 contribuições")); assert.ok(r.texts.includes("Sequência: 371 dias"));
   assert.equal(r.widget.url, "https://github.com/ana?tab=overview");
 });
 // Primeiro dia de uma lista de `size` dias que termina `ago` dias atrás, no fuso de quem roda o teste.
@@ -96,23 +96,40 @@ test("sem internet usa os dados salvos", async () => {
   const r = await run({ net: false, cache: file });
   assert.ok(r.texts.includes("Sem conexão")); assert.equal(r.cells, 23 * 7 - 5);
 });
-const YEAR = { year: "2026", past: payload([...Array(360).fill(2), 0, 1, 1, 1, 1], "2026-01-01") };
-test("ano escrito na configuração aparece inteiro, com o total e o recorde dele", async () => {
+const withYears = (json) => { json.data.viewer.contributionsCollection.contributionYears = [2026, 2024]; return json; };
+const CHOSEN = { "/commitly-escolha.json": '{"year":2026}' };
+const YEAR = { files: CHOSEN, past: payload([...Array(360).fill(2), 0, 1, 1, 1, 1], "2026-01-01") };
+test("sem escolha mostra o ano atual, com a seta só para trás", async () => {
+  const r = await run({}); assert.deepEqual(r.actions, [["Ano anterior", "year:2026"]]); assert.ok(r.texts.includes("2027"));
+});
+test("ano escolhido aparece inteiro, com o total, o recorde e as duas setas", async () => {
   const r = await run(YEAR);
   assert.equal(r.cells, 365); assert.ok(r.image.w <= 293.01, "largura " + r.image.w);
-  assert.ok(r.texts.includes("724 em 2026")); assert.ok(r.texts.includes("Recorde de 2026: 360 dias")); assert.ok(r.texts.includes("Sequência: 371 dias"));
-  assert.ok(r.texts.includes("Jan") && r.texts.includes("Dez"));
+  for (const text of ["724 contribuições", "2026", "Recorde de 2026: 360 dias", "Sequência: 371 dias", "Jan", "Dez"]) assert.ok(r.texts.includes(text), text);
+  assert.deepEqual(r.actions, [["Ano anterior", "year:2024"], ["Ano seguinte", "year:2027"]]);
   assert.ok(r.asked[1].includes('from: "2026-01-01T00:00:00Z", to: "2026-12-31T23:59:59Z"'));
 });
-test("ano antigo sem internet usa o que foi salvo; sem nada salvo, mostra o atual", async () => {
-  const { file, files } = await run(YEAR);
-  assert.ok((await run({ year: "2026", net: false, cache: file, files })).texts.includes("724 em 2026"));
-  assert.ok((await run({ year: "2026", net: false, cache: file })).texts.includes("2 em 2027"));
+test("tocar na seta guarda o ano e busca só na primeira vez", async () => {
+  const tap = { action: { id: "year:2026" }, past: YEAR.past };
+  const { file } = await run({});
+  const first = await run({ ...tap, cache: file });
+  assert.ok(first.set); assert.ok(first.texts.includes("724 contribuições")); assert.equal(first.asked.length, 2);
+  const again = await run({ ...tap, cache: file, files: first.files });
+  assert.ok(again.texts.includes("724 contribuições")); assert.equal(again.asked.length, 0);
+  const back = await run({ action: { id: "year:2027" }, cache: file, files: again.files });
+  assert.ok(back.texts.includes("2 contribuições")); assert.equal(back.asked.length, 0);
+  assert.ok((await run({ files: back.files })).texts.includes("2 contribuições"));
 });
-test("ano atual, futuro ou texto sem sentido mostra o ano atual", async () => {
-  for (const year of ["2027", "2031", "abc", "", "1999"]) {
-    const r = await run({ year }); assert.ok(r.texts.includes("2 em 2027"), year); assert.equal(r.asked.length, 1);
-  }
+test("ano escolhido sem internet usa o que foi salvo; sem nada salvo, mostra o atual", async () => {
+  const { file, files } = await run(YEAR);
+  assert.ok((await run({ net: false, cache: file, files })).texts.includes("724 contribuições"));
+  assert.ok((await run({ net: false, cache: file, files: CHOSEN })).texts.includes("2 contribuições"));
+});
+test("Scriptable antigo, sem botão, mostra o ano atual sem setas", async () => {
+  const r = await run({ buttons: false }); assert.ok(r.texts.includes("2 em 2027")); assert.deepEqual(r.actions, []);
+});
+test("widget pequeno fica no ano atual, sem setas", async () => {
+  const r = await run({ ...YEAR, family: "small" }); assert.equal(r.asked.length, 1); assert.deepEqual(r.actions, []);
 });
 test("quadradinhos caem em pixels inteiros do iPhone", async () => {
   for (const screen of [2, 3]) for (const options of [{}, YEAR, { family: "small" }]) {
@@ -121,7 +138,6 @@ test("quadradinhos caem em pixels inteiros do iPhone", async () => {
     for (const q of r.rects) for (const n of [q.x, q.y, q.w]) assert.ok(Math.abs(n * screen - Math.round(n * screen)) < 1e-6, String(n * screen));
   }
 });
-test("widget pequeno fica no ano atual", async () => assert.equal((await run({ ...YEAR, family: "small" })).asked.length, 1));
 test("sem internet e sem dados avisa", async () => assert.ok((await run({ net: false })).texts.includes("Sem conexão com o GitHub.")));
 const CODE = { device_code: "d1", user_code: "ABCD-1234", interval: 5, expires_in: 900 };
 const WAIT = { error: "authorization_pending" };
@@ -135,7 +151,7 @@ test("entra com o código, sem client secret", async () => {
   assert.equal(r.alerts[0].title, "ABCD-1234"); assert.equal(r.copied, "ABCD-1234");
   assert.deepEqual(r.opened, ["https://github.com/login/device"]);
   assert.equal(r.access, saved("gho_novo", "ghr_novo")); assert.ok(!r.keys.has("commitly.login"));
-  assert.ok(r.posts.every((p) => p.client_id && !("client_secret" in p))); assert.ok(r.texts.includes("2 em 2027"));
+  assert.ok(r.posts.every((p) => p.client_id && !("client_secret" in p))); assert.ok(r.texts.includes("2 contribuições"));
 });
 test("volta sem confirmar: mostra o mesmo código de novo", async () => {
   const r = await run({ ...inApp, login: [CODE, new Error("rede"), WAIT, WAIT, RENEWED], taps: [0, 1] });
@@ -186,15 +202,14 @@ test("chave antiga que ainda vale: no app, oferece a entrada por código e troca
 });
 test("chave antiga: cancelar mantém a chave, e o widget não pergunta nada", async () => {
   const r = await run({ access: "github_pat_x", valid: ["github_pat_x"], inWidget: false, login: [CODE], taps: [-1] });
-  assert.equal(r.access, "github_pat_x"); assert.ok(r.texts.includes("2 em 2027"));
+  assert.equal(r.access, "github_pat_x"); assert.ok(r.texts.includes("2 contribuições"));
   assert.equal((await run({ access: "github_pat_x", valid: ["github_pat_x"] })).alerts.length, 0);
 });
 test("o Client ID do PC e o do iPhone são iguais", () => {
   const id = /CLIENT_ID = "(\w+)"/.exec(src)[1];
   assert.ok(readFileSync(new URL("../pc/src-tauri/src/login.rs", import.meta.url), "utf8").includes(id));
 });
-test("a consulta do PC é a do iPhone mais a lista de anos", () => {
+test("a consulta do PC e a do iPhone são iguais", () => {
   const { QUERY } = createRequire(import.meta.url)("../core/stats.js");
-  const wanted = QUERY.replace("contributionsCollection { ", "contributionsCollection { contributionYears ");
-  assert.ok(readFileSync(new URL("../pc/src-tauri/src/github.rs", import.meta.url), "utf8").includes(wanted));
+  assert.ok(readFileSync(new URL("../pc/src-tauri/src/github.rs", import.meta.url), "utf8").includes(QUERY));
 });

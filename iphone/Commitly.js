@@ -1,11 +1,11 @@
 // Commitly: contribuições do GitHub em um widget médio do Scriptable.
 // Rode uma vez dentro do app para entrar com o GitHub. O acesso fica no Keychain do iPhone.
-// Para ver um ano antigo, segure o widget, toque em Editar Widget e escreva o ano em "Parameter".
+// Para ver um ano antigo, toque nas setas do widget. Elas precisam do Scriptable 1.8 ou mais novo.
 
 // Cálculos compartilhados entre o PC (window.Stats) e o iPhone (embutido por iphone/build.mjs).
 const Stats = (() => {
   const QUERY =
-    "query { viewer { login name avatarUrl(size: 96) contributionsCollection { contributionCalendar { totalContributions weeks { contributionDays { date weekday contributionCount contributionLevel } } } } } }";
+    "query { viewer { login name avatarUrl(size: 96) contributionsCollection { contributionYears contributionCalendar { totalContributions weeks { contributionDays { date weekday contributionCount contributionLevel } } } } } }";
   const LEVELS = ["NONE", "FIRST_QUARTILE", "SECOND_QUARTILE", "THIRD_QUARTILE", "FOURTH_QUARTILE"];
   const MONTHS = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 
@@ -39,6 +39,7 @@ const Stats = (() => {
       login: v.login,
       name: v.name || v.login,
       avatar: v.avatarUrl,
+      years: v.contributionsCollection.contributionYears || [],
       total: cal.totalContributions,
       weeks,
       ...streaks(weeks.flat()),
@@ -132,6 +133,8 @@ const GREENS = ["#1f2522", "#0e4d2b", "#0b7a3b", "#22b14c", "#3be467"];
 const TEXT = new Color("#f1f5f2");
 const DIM = new Color("#9aa69e");
 const FUTURE = new Color("#1f2522", 0.45);
+const GLASS = new Color("#ffffff", 0.12);
+const OFF = new Color("#ffffff", 0.22);
 const TODAY = new Color("#ffffff", 0.7);
 // Os mesmos desenhos do app no Windows, parados, porque widget não tem animação.
 const FLAME = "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";
@@ -139,6 +142,7 @@ const FLAME_OUT = "iVBORw0KGgoAAAANSUhEUgAAACsAAAA2CAYAAABeFWCFAAAL4ElEQVR4AaxZe
 const CROWN = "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";
 const fm = FileManager.local();
 const cachePath = fm.joinPath(fm.documentsDirectory(), "commitly.json");
+const choicePath = fm.joinPath(fm.documentsDirectory(), "commitly-escolha.json");
 const yearPath = (year) => fm.joinPath(fm.documentsDirectory(), `commitly-${year}.json`);
 
 const sleep = (ms) => new Promise((done) => Timer.schedule(ms, false, done));
@@ -208,31 +212,47 @@ async function load() {
 
 const lastDate = (data) => data.weeks.flat().pop().date;
 
-// O ano escrito na configuração do widget. Vazio, inválido ou atual: null.
-function chosenYear(data) {
-  const text = String(args.widgetParameter || "").trim();
-  const year = Number(text);
-  return /^20\d\d$/.test(text) && year >= 2008 && year < Number(lastDate(data).slice(0, 4)) ? year : null;
+const yearsOf = (data) => Calendar.years(data.years || [], lastDate(data));
+
+// O ano escolhido nas setas. Fica em arquivo porque cada toque roda o script do zero.
+function readYear(data) {
+  const saved = readCache(choicePath);
+  const years = yearsOf(data);
+  return saved && years.slice(0, -1).includes(saved.year) ? saved.year : null;
+}
+
+const saveYear = (action) => fm.writeString(choicePath, JSON.stringify({ year: Number(action.id.replace("year:", "")) }));
+
+// No toque da seta a resposta vem dos dados salvos, sem esperar a internet.
+async function start(action) {
+  if (!action) return load();
+  saveYear(action);
+  const data = readCache();
+  if (!data || !data.years || !Keychain.contains(ACCESS)) return load();
+  const year = readYear(data);
+  return year && !readCache(yearPath(year)) ? load() : { data, problem: null, quick: true };
 }
 
 // O quadro a mostrar. Sem internet, um ano antigo sai dos dados salvos; sem eles, fica o atual.
-async function loadBoard({ data, token }, family) {
+async function loadBoard({ data, token, quick }, family) {
   const today = lastDate(data);
-  const year = family === "small" ? null : chosenYear(data);
+  const year = family === "small" ? null : readYear(data);
   let past = null;
-  if (year) {
+  if (year && !quick && token) {
     try {
-      if (!token) throw new Error("Sem acesso ao GitHub");
       past = Stats.parse((await query(token, yearQuery(year))).json);
       fm.writeString(yearPath(year), JSON.stringify(past));
     } catch (e) {
-      past = readCache(yearPath(year));
+      past = null;
     }
   }
+  if (year && !past) past = readCache(yearPath(year));
   if (!past || past.login !== data.login) return Calendar.build(data.weeks.flat(), Number(today.slice(0, 4)), today);
   const board = Calendar.build(past.weeks.flat(), year, today);
   return { ...board, longest: Stats.streaks(board.weeks.flat()).longest };
 }
+
+// Entrada com o GitHub por código. Entra no widget pelo build.mjs.
 
 function readPending() {
   if (!Keychain.contains(PENDING)) return null;
@@ -372,13 +392,34 @@ function badge(stack, icon, height, text, font) {
   label(stack, text, font, TEXT);
 }
 
+// Um lado do seletor. Nas pontas da lista a seta fica apagada e não responde.
+function arrow(stack, text, name, year) {
+  const side = stack.addStack();
+  side.size = new Size(30, 20);
+  side.centerAlignContent();
+  label(side, text, Font.semiboldSystemFont(15), year ? TEXT : OFF);
+  if (year) side.setAction(name, { id: `year:${year}` });
+}
+
+// Setas para trocar de ano sem sair da Tela de Início.
+function yearSwitch(stack, years, year) {
+  const at = years.indexOf(year);
+  const box = stack.addStack();
+  box.centerAlignContent();
+  box.backgroundColor = GLASS;
+  box.cornerRadius = 10;
+  arrow(box, "‹", "Ano anterior", years[at - 1]);
+  label(box, String(year), Font.semiboldSystemFont(12), TEXT);
+  arrow(box, "›", "Ano seguinte", years[at + 1]);
+}
+
 function buildWidget({ data, problem, board }, family) {
   const w = new ListWidget();
   const bg = new LinearGradient();
   bg.colors = [new Color("#0b0d0c"), new Color("#0b0d0c"), new Color("#0a5c2c")];
   bg.locations = [0, 0.62, 1];
   w.backgroundGradient = bg;
-  w.setPadding(12, 14, 12, 14);
+  w.setPadding(10, 14, 11, 14);
   w.refreshAfterDate = new Date(Date.now() + 30 * 60 * 1000);
 
   if (!data) {
@@ -401,12 +442,19 @@ function buildWidget({ data, problem, board }, family) {
   label(top, data.name, Font.semiboldSystemFont(13), TEXT);
   if (!small) {
     top.addSpacer();
-    label(top, `${nf(board.total)} em ${board.year}`, Font.systemFont(11), DIM);
+    // O Scriptable antigo não tem botão: fica só o ano atual.
+    const years = yearsOf(data);
+    const canSwitch = typeof top.setAction === "function" && years.length > 1;
+    label(top, canSwitch ? `${nf(board.total)} ${board.total === 1 ? "contribuição" : "contribuições"}` : `${nf(board.total)} em ${board.year}`, Font.systemFont(11), DIM);
+    if (canSwitch) {
+      top.addSpacer(8);
+      yearSwitch(top, years, board.year);
+    }
   }
   // Só um ano antigo traz o próprio recorde.
   const past = board.longest !== undefined;
   if (past) w.addSpacer();
-  else w.addSpacer(7 - EDGE);
+  else w.addSpacer(5 - EDGE);
   const img = w.addImage(gridImage(past ? board.weeks : Calendar.recent(board.weeks, small ? 10 : 23), past));
   img.centerAlignImage();
   if (past) w.addSpacer();
@@ -423,9 +471,11 @@ function buildWidget({ data, problem, board }, family) {
   return w;
 }
 
-let result = await load();
-const oldKey = !config.runsInWidget && Keychain.contains(ACCESS) && readAccess().oldKey;
-if (!config.runsInWidget && (oldKey || result.problem === "no_token" || result.problem === "unauthorized")) {
+const action = args.widgetAction;
+const inWidget = config.runsInWidget || Boolean(action);
+let result = await start(action);
+const oldKey = !inWidget && Keychain.contains(ACCESS) && readAccess().oldKey;
+if (!inWidget && (oldKey || result.problem === "no_token" || result.problem === "unauthorized")) {
   try {
     const why = oldKey ? "Sua chave antiga pode deixar de fora os repositórios privados. " : "";
     if (await signIn(why)) result = await load();
@@ -435,6 +485,6 @@ if (!config.runsInWidget && (oldKey || result.problem === "no_token" || result.p
 }
 if (result.data) result.board = await loadBoard(result, config.widgetFamily);
 const widget = buildWidget(result, config.widgetFamily);
-if (config.runsInWidget) Script.setWidget(widget);
+if (inWidget) Script.setWidget(widget);
 else await widget.presentMedium();
 Script.complete();

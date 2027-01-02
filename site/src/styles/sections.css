@@ -30,6 +30,8 @@ section, .foot { padding-inline: max(var(--gutter), calc((100vw - 1120px) / 2));
 .platforms li { padding-left: .3em; }
 .platforms li + li { margin-top: 14px; }
 .platforms li::marker { font-weight: 700; }
+.platforms h4 { margin-top: 32px; font: 650 1.1875rem/1.2 var(--display); }
+.platforms h4 + p { margin-top: 8px; }
 .copy { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 12px; }
 .copy-status:not(:empty) { margin-top: 8px; font-weight: 600; }
 

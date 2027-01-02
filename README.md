@@ -23,11 +23,13 @@ Atualiza a cada 15 minutos e some quando há algo em tela cheia.
 
 ## 2. iPhone
 1. Instale o **Scriptable** (App Store, grátis).
-2. Crie um script novo, chame de `Commitly` e cole todo o conteúdo de [`iphone/Commitly.js`](https://github.com/juancerqueiramiranda/commitly/blob/main/iphone/Commitly.js) (o GitHub tem um botão de copiar no topo do arquivo).
-3. Toque em ▶ e em **Copiar e abrir o GitHub**. Cole o código na página, confirme e volte para o Scriptable.
-4. Na Tela de Início: segure o fundo > Editar > Adicionar Widget > Scriptable > tamanho **médio**.
-5. Segure o widget > Editar Widget > em *Script* escolha `Commitly`.
-6. O widget mostra o ano atual. Para ver um ano antigo inteiro, escreva o ano (por exemplo, `2026`) em *Parameter*, na mesma tela. Com um widget para cada ano empilhado no mesmo lugar, você troca de ano deslizando. O widget pequeno mostra só o ano atual.
+2. Copie todo o conteúdo de [`iphone/Commitly.js`](https://github.com/juancerqueiramiranda/commitly/blob/main/iphone/Commitly.js) (o GitHub tem um botão de copiar no topo do arquivo).
+3. No Scriptable, toque no **+**, segure o dedo na tela em branco e toque em **Colar**. Toque no nome, no alto, e escreva `Commitly`.
+4. Toque em ▶ e em **Copiar e abrir o GitHub**. Cole o código na página, confirme e volte para o Scriptable.
+5. Na Tela de Início: segure o fundo > Editar > Adicionar Widget > Scriptable > tamanho **médio**.
+6. Segure o widget > Editar Widget > em *Script* escolha `Commitly`.
+
+**Ver um ano antigo:** toque nas setas ao lado do ano, no próprio widget. Elas precisam do Scriptable 1.8 ou mais novo. O widget pequeno mostra só o ano atual.
 
 O iOS decide quando atualizar; o widget pede a cada 30 minutos. O acesso se renova sozinho. Se ele parar de valer, o widget mostra **Toque para entrar**.
 
@@ -36,6 +38,6 @@ O iOS decide quando atualizar; o widget pede a cada 30 minutos. O acesso se reno
 - `npm run dev` abre no PC; `npm run build:pc` gera o instalador (precisa de Rust).
 - Para publicar uma versão, aumente o número em `pc/src-tauri/tauri.conf.json` e envie para a `main`. O GitHub monta, testa e publica em Releases ([receita](.github/workflows/windows.yml)).
 - O instalador é montado pelo [Duck](https://github.com/juancerqueiramiranda/duck). O nome, as cores e o vídeo ficam em `pc/installer/duck`.
-- `npm run build:iphone` regenera `iphone/Commitly.js` a partir de `widget.src.js`, `core/stats.js`, `core/calendar.js`, `core/pixels.js` e das imagens em `iphone/icons/`. Para redesenhar as imagens: `node iphone/icons.mjs`.
+- `npm run build:iphone` regenera `iphone/Commitly.js` a partir de `widget.src.js`, `login.src.js`, `core/stats.js`, `core/calendar.js`, `core/pixels.js` e das imagens em `iphone/icons/`. Para redesenhar as imagens: `node iphone/icons.mjs`.
 - O servidor do ranking fica em `supabase/`: uma tabela e uma função.
 - A página fica em `site/`: `cd site && npm install && npm run dev`. Cada envio para a `main` publica de novo na Vercel.

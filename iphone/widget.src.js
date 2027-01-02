@@ -1,6 +1,6 @@
 // Commitly: contribuições do GitHub em um widget médio do Scriptable.
 // Rode uma vez dentro do app para entrar com o GitHub. O acesso fica no Keychain do iPhone.
-// Para ver um ano antigo, segure o widget, toque em Editar Widget e escreva o ano em "Parameter".
+// Para ver um ano antigo, toque nas setas do widget. Elas precisam do Scriptable 1.8 ou mais novo.
 
 /*__CORE__*/
 
@@ -21,6 +21,8 @@ const GREENS = ["#1f2522", "#0e4d2b", "#0b7a3b", "#22b14c", "#3be467"];
 const TEXT = new Color("#f1f5f2");
 const DIM = new Color("#9aa69e");
 const FUTURE = new Color("#1f2522", 0.45);
+const GLASS = new Color("#ffffff", 0.12);
+const OFF = new Color("#ffffff", 0.22);
 const TODAY = new Color("#ffffff", 0.7);
 // Os mesmos desenhos do app no Windows, parados, porque widget não tem animação.
 const FLAME = "__ICON_chama-acesa__";
@@ -28,6 +30,7 @@ const FLAME_OUT = "__ICON_chama-apagada__";
 const CROWN = "__ICON_coroa__";
 const fm = FileManager.local();
 const cachePath = fm.joinPath(fm.documentsDirectory(), "commitly.json");
+const choicePath = fm.joinPath(fm.documentsDirectory(), "commitly-escolha.json");
 const yearPath = (year) => fm.joinPath(fm.documentsDirectory(), `commitly-${year}.json`);
 
 const sleep = (ms) => new Promise((done) => Timer.schedule(ms, false, done));
@@ -97,109 +100,47 @@ async function load() {
 
 const lastDate = (data) => data.weeks.flat().pop().date;
 
-// O ano escrito na configuração do widget. Vazio, inválido ou atual: null.
-function chosenYear(data) {
-  const text = String(args.widgetParameter || "").trim();
-  const year = Number(text);
-  return /^20\d\d$/.test(text) && year >= 2008 && year < Number(lastDate(data).slice(0, 4)) ? year : null;
+const yearsOf = (data) => Calendar.years(data.years || [], lastDate(data));
+
+// O ano escolhido nas setas. Fica em arquivo porque cada toque roda o script do zero.
+function readYear(data) {
+  const saved = readCache(choicePath);
+  const years = yearsOf(data);
+  return saved && years.slice(0, -1).includes(saved.year) ? saved.year : null;
+}
+
+const saveYear = (action) => fm.writeString(choicePath, JSON.stringify({ year: Number(action.id.replace("year:", "")) }));
+
+// No toque da seta a resposta vem dos dados salvos, sem esperar a internet.
+async function start(action) {
+  if (!action) return load();
+  saveYear(action);
+  const data = readCache();
+  if (!data || !data.years || !Keychain.contains(ACCESS)) return load();
+  const year = readYear(data);
+  return year && !readCache(yearPath(year)) ? load() : { data, problem: null, quick: true };
 }
 
 // O quadro a mostrar. Sem internet, um ano antigo sai dos dados salvos; sem eles, fica o atual.
-async function loadBoard({ data, token }, family) {
+async function loadBoard({ data, token, quick }, family) {
   const today = lastDate(data);
-  const year = family === "small" ? null : chosenYear(data);
+  const year = family === "small" ? null : readYear(data);
   let past = null;
-  if (year) {
+  if (year && !quick && token) {
     try {
-      if (!token) throw new Error("Sem acesso ao GitHub");
       past = Stats.parse((await query(token, yearQuery(year))).json);
       fm.writeString(yearPath(year), JSON.stringify(past));
     } catch (e) {
-      past = readCache(yearPath(year));
+      past = null;
     }
   }
+  if (year && !past) past = readCache(yearPath(year));
   if (!past || past.login !== data.login) return Calendar.build(data.weeks.flat(), Number(today.slice(0, 4)), today);
   const board = Calendar.build(past.weeks.flat(), year, today);
   return { ...board, longest: Stats.streaks(board.weeks.flat()).longest };
 }
 
-function readPending() {
-  if (!Keychain.contains(PENDING)) return null;
-  const pending = JSON.parse(Keychain.get(PENDING));
-  return pending.expires > Date.now() ? pending : null;
-}
-
-const savePending = (pending) => Keychain.set(PENDING, JSON.stringify(pending));
-async function newCode() {
-  const { json } = await post(CODE_URL, { client_id: CLIENT_ID, scope: "read:user" });
-  if (!json.user_code) throw new Error("Resposta inesperada do GitHub");
-  const pending = { device: json.device_code, code: json.user_code, interval: json.interval || 5, expires: Date.now() + json.expires_in * 1000 };
-  savePending(pending);
-  return pending;
-}
-
-// Pergunta algumas vezes se a pessoa já confirmou. Devolve "done", "waiting" ou "failed".
-async function checkLogin(pending, tries) {
-  for (let i = 0; i < tries; i++) {
-    await sleep(pending.interval * 1000);
-    let json;
-    try {
-      ({ json } = await post(TOKEN_URL, { client_id: CLIENT_ID, device_code: pending.device, grant_type: "urn:ietf:params:oauth:grant-type:device_code" }));
-    } catch (e) {
-      continue; // A conexão cai quando o iPhone troca de app.
-    }
-    if (json.access_token) {
-      saveAccess(json);
-      Keychain.remove(PENDING);
-      return "done";
-    }
-    if (json.error === "slow_down") {
-      pending.interval = json.interval || pending.interval + 5;
-      savePending(pending);
-    } else if (json.error !== "authorization_pending") {
-      Keychain.remove(PENDING);
-      return "failed";
-    }
-  }
-  return "waiting";
-}
-
-async function showCode(code, note) {
-  const a = new Alert();
-  a.title = code;
-  a.message = note;
-  a.addAction("Copiar e abrir o GitHub");
-  a.addAction("Já confirmei");
-  a.addCancelAction("Cancelar");
-  return a.presentAlert();
-}
-
-// O código fica guardado: se o iPhone fechar o Scriptable no meio, a próxima abertura continua dali.
-async function signIn(why = "") {
-  let note = why + "Cole este código no GitHub e confirme. Depois volte para o Scriptable.";
-  let pending = readPending();
-  let state = pending ? await checkLogin(pending, 1) : "waiting";
-  while (state !== "done") {
-    if (state === "failed") note = "A entrada foi recusada ou o código venceu. Use este novo.";
-    if (state === "failed" || !pending || pending.expires <= Date.now()) pending = await newCode();
-    const choice = await showCode(pending.code, note);
-    if (choice === -1) return false;
-    if (choice === 0) {
-      Pasteboard.copy(pending.code);
-      Safari.open("https://github.com/login/device");
-    }
-    state = await checkLogin(pending, choice === 0 ? 3 : 1);
-    note = "O GitHub ainda não confirmou. Cole este código lá e depois volte para o Scriptable.";
-  }
-  return true;
-}
-
-async function tell(message) {
-  const a = new Alert();
-  Object.assign(a, { title: "Não deu para entrar", message });
-  a.addCancelAction("Fechar");
-  await a.presentAlert();
-}
+/*__LOGIN__*/
 
 // A data no fuso do iPhone, no mesmo formato que o GitHub usa.
 function localDate(date) {
@@ -261,13 +202,34 @@ function badge(stack, icon, height, text, font) {
   label(stack, text, font, TEXT);
 }
 
+// Um lado do seletor. Nas pontas da lista a seta fica apagada e não responde.
+function arrow(stack, text, name, year) {
+  const side = stack.addStack();
+  side.size = new Size(30, 20);
+  side.centerAlignContent();
+  label(side, text, Font.semiboldSystemFont(15), year ? TEXT : OFF);
+  if (year) side.setAction(name, { id: `year:${year}` });
+}
+
+// Setas para trocar de ano sem sair da Tela de Início.
+function yearSwitch(stack, years, year) {
+  const at = years.indexOf(year);
+  const box = stack.addStack();
+  box.centerAlignContent();
+  box.backgroundColor = GLASS;
+  box.cornerRadius = 10;
+  arrow(box, "‹", "Ano anterior", years[at - 1]);
+  label(box, String(year), Font.semiboldSystemFont(12), TEXT);
+  arrow(box, "›", "Ano seguinte", years[at + 1]);
+}
+
 function buildWidget({ data, problem, board }, family) {
   const w = new ListWidget();
   const bg = new LinearGradient();
   bg.colors = [new Color("#0b0d0c"), new Color("#0b0d0c"), new Color("#0a5c2c")];
   bg.locations = [0, 0.62, 1];
   w.backgroundGradient = bg;
-  w.setPadding(12, 14, 12, 14);
+  w.setPadding(10, 14, 11, 14);
   w.refreshAfterDate = new Date(Date.now() + 30 * 60 * 1000);
 
   if (!data) {
@@ -290,12 +252,19 @@ function buildWidget({ data, problem, board }, family) {
   label(top, data.name, Font.semiboldSystemFont(13), TEXT);
   if (!small) {
     top.addSpacer();
-    label(top, `${nf(board.total)} em ${board.year}`, Font.systemFont(11), DIM);
+    // O Scriptable antigo não tem botão: fica só o ano atual.
+    const years = yearsOf(data);
+    const canSwitch = typeof top.setAction === "function" && years.length > 1;
+    label(top, canSwitch ? `${nf(board.total)} ${board.total === 1 ? "contribuição" : "contribuições"}` : `${nf(board.total)} em ${board.year}`, Font.systemFont(11), DIM);
+    if (canSwitch) {
+      top.addSpacer(8);
+      yearSwitch(top, years, board.year);
+    }
   }
   // Só um ano antigo traz o próprio recorde.
   const past = board.longest !== undefined;
   if (past) w.addSpacer();
-  else w.addSpacer(7 - EDGE);
+  else w.addSpacer(5 - EDGE);
   const img = w.addImage(gridImage(past ? board.weeks : Calendar.recent(board.weeks, small ? 10 : 23), past));
   img.centerAlignImage();
   if (past) w.addSpacer();
@@ -312,9 +281,11 @@ function buildWidget({ data, problem, board }, family) {
   return w;
 }
 
-let result = await load();
-const oldKey = !config.runsInWidget && Keychain.contains(ACCESS) && readAccess().oldKey;
-if (!config.runsInWidget && (oldKey || result.problem === "no_token" || result.problem === "unauthorized")) {
+const action = args.widgetAction;
+const inWidget = config.runsInWidget || Boolean(action);
+let result = await start(action);
+const oldKey = !inWidget && Keychain.contains(ACCESS) && readAccess().oldKey;
+if (!inWidget && (oldKey || result.problem === "no_token" || result.problem === "unauthorized")) {
   try {
     const why = oldKey ? "Sua chave antiga pode deixar de fora os repositórios privados. " : "";
     if (await signIn(why)) result = await load();
@@ -324,6 +295,6 @@ if (!config.runsInWidget && (oldKey || result.problem === "no_token" || result.p
 }
 if (result.data) result.board = await loadBoard(result, config.widgetFamily);
 const widget = buildWidget(result, config.widgetFamily);
-if (config.runsInWidget) Script.setWidget(widget);
+if (inWidget) Script.setWidget(widget);
 else await widget.presentMedium();
 Script.complete();

@@ -103,13 +103,13 @@
     <section class="phone">
       <div class="phone-text">
         <h2>O mesmo quadro na Tela de Início</h2>
-        <p>O widget médio mostra até cinco meses do ano atual, a sequência e o recorde. Também dá para escolher um ano antigo, que aparece inteiro. Tocar nele abre o seu perfil.</p>
+        <p>O widget médio mostra até cinco meses do ano atual, a sequência e o recorde. Toque nas setas para ver os anos anteriores sem sair da Tela de Início. Tocar no resto abre o seu perfil.</p>
         <p>Ele roda no Scriptable, um app grátis da App Store.</p>
       </div>
       <figure>
         <div class="widget" id="widget">
-          <div class="widget-row"><b id="widget-name"></b><span class="dim" id="widget-total"></span></div>
-          <div class="cells widget-grid" id="widget-grid"></div>
+          <div class="widget-row"><b id="widget-name"></b><span class="dim" id="widget-total"></span><span class="widget-switch" role="group" aria-label="Ano do widget"><button id="widget-back" aria-label="Ano anterior">‹</button><span id="widget-year"></span><button id="widget-next" aria-label="Ano seguinte">›</button></span></div>
+          <div class="widget-board" id="widget-board"><div class="months" id="widget-months"></div><div class="cells widget-grid" id="widget-grid"></div></div>
           <div class="widget-row"><span class="widget-badge"><img id="widget-flame" alt="" height="17"><span id="widget-streak"></span></span><span class="widget-badge"><img id="widget-crown" alt="" height="13"><span id="widget-record"></span></span></div>
         </div>
         <figcaption>Widget médio, com dados de exemplo</figcaption>
@@ -133,14 +133,18 @@
         <div class="iphone-steps">
           <h3>iPhone</h3>
           <ol>
-            <li>Instale o <a href="https://apps.apple.com/app/scriptable/id1405459188">Scriptable</a>.</li>
-            <li>Copie o código, crie um script chamado Commitly e cole.
+            <li>Instale o <a href="https://apps.apple.com/app/scriptable/id1405459188">Scriptable</a>. É grátis.</li>
+            <li>Copie o código do widget.
               <div class="copy"><button class="button small" id="copy">Copiar código</button> <a href="https://github.com/juancerqueiramiranda/commitly/blob/main/iphone/Commitly.js">Ver o arquivo</a></div>
               <p class="copy-status" id="copy-status" role="status"></p>
             </li>
-            <li>Rode o script e toque em Copiar e abrir o GitHub. Cole o código na página, confirme e volte para o Scriptable.</li>
-            <li>Adicione um widget médio do Scriptable à Tela de Início e escolha o script Commitly. Para ver um ano antigo, escreva o ano em <i>Parameter</i>.</li>
+            <li>Abra o Scriptable e toque no <b>+</b>, na parte de baixo. Segure o dedo na tela em branco e toque em Colar. Depois toque no nome, no alto, e escreva Commitly.</li>
+            <li>Toque no <b>▶</b>, no canto de baixo, e em Copiar e abrir o GitHub. Cole o código na página, confirme e volte para o Scriptable.</li>
+            <li>Na Tela de Início, segure o dedo em um espaço vazio. Toque em Editar, em Adicionar Widget e em Scriptable. Escolha o tamanho médio.</li>
+            <li>Segure o dedo no widget novo e toque em Editar Widget. Em Script, escolha Commitly.</li>
           </ol>
+          <h4>Ver um ano antigo</h4>
+          <p>Toque nas setas ao lado do ano, no próprio widget. Se elas não aparecerem, atualize o Scriptable na App Store.</p>
         </div>
       </div>
     </section>

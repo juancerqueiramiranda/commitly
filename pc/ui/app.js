@@ -66,8 +66,7 @@ function showBoard() {
 }
 
 function accept(json) {
-  // A lista de anos só interessa ao app, por isso não passa pelos cálculos divididos com o iPhone.
-  data = { ...Stats.parse(json), years: json.data.viewer.contributionsCollection.contributionYears ?? [] };
+  data = Stats.parse(json);
   const at = Date.now();
   localStorage.setItem(CACHE, JSON.stringify({ at, data }));
   render();

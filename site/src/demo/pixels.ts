@@ -43,9 +43,12 @@ export function setupPixels(): void {
     const mini = Pixels.snap(island.dataset.tab === "small" ? MINI.small : MINI.normal, 3, window.devicePixelRatio);
     island.style.setProperty("--mini", Pixels.css(mini.cell));
     island.style.setProperty("--mini-gap", Pixels.css(mini.gap));
-    setCells(byId("widget"), 10, 2.5);
+    const whole = byId("widget").classList.contains("whole");
+    setCells(byId("widget-board"), whole ? 4.4 : 10, whole ? 1 : 2.5);
   };
   apply();
   window.addEventListener("resize", apply);
   new MutationObserver(apply).observe(island, { attributeFilter: ["data-tab", "data-panel"] });
+  // Ao trocar de ano, o widget muda o tamanho dos quadradinhos.
+  new MutationObserver(apply).observe(byId("widget"), { attributeFilter: ["class"] });
 }

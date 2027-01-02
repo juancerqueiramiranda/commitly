@@ -1,10 +1,11 @@
+import Calendar, { type YearBoard } from "@calendar";
 import Stats, { type Contributions, type Day } from "@stats";
 
 const LEVELS = ["NONE", "FIRST_QUARTILE", "SECOND_QUARTILE", "THIRD_QUARTILE", "FOURTH_QUARTILE"];
 const STREAK = 23;
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Quantos anos antigos a demonstração mostra. */
-export const PAST_YEARS = 2;
+const PAST_YEARS = 2;
 
 interface ApiDay {
   date: string;
@@ -50,6 +51,30 @@ function sampleHistory(firstDay: string, years: number): Day[] {
     const count = countFor(index, total, weekday, random);
     return { date: day.toISOString().slice(0, 10), weekday, count, level: LEVELS.indexOf(levelFor(count)) };
   });
+}
+
+export interface History {
+  /** Do mais antigo ao atual. */
+  years: number[];
+  current: number;
+  board(year: number): YearBoard;
+  /** Recorde à vista: o dos últimos 12 meses ou, em ano antigo, o dele. */
+  record(year: number): number;
+}
+
+/** Os anos da demonstração, para as abas do app e as setas do widget. */
+export function yearHistory(data: Contributions): History {
+  const recent = data.weeks.flat();
+  const today = recent.at(-1)?.date ?? "";
+  const current = Number(today.slice(0, 4));
+  const all = allDays(data);
+  const board = (year: number) => Calendar.build(all, year, today);
+  return {
+    years: Array.from({ length: PAST_YEARS + 1 }, (_, index) => current - PAST_YEARS + index),
+    current,
+    board,
+    record: (year) => (year === current ? data.longest : Stats.streaks(board(year).weeks.flat()).longest),
+  };
 }
 
 /** Monta uma resposta no formato do GitHub, para passar pelos mesmos cálculos do app. */

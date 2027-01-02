@@ -77,7 +77,17 @@
 }
 .widget-row { display: flex; justify-content: space-between; align-items: center; }
 .widget-badge { display: flex; align-items: center; gap: 4px; }
+.widget-row #widget-name { flex: 1; }
+.widget-switch { display: flex; align-items: center; margin-left: 8px; border-radius: 10px; background: #ffffff1f; font-weight: 600; }
+.widget-switch button { width: 30px; height: 20px; padding: 0; border: 0; background: none; color: inherit; font: 600 15px/1 inherit; font-family: inherit; cursor: pointer; }
+.widget-switch button:disabled { opacity: .25; cursor: default; }
 .widget-row b { font-size: 14px; font-weight: 600; }
+/* Ano antigo: o ano inteiro, com quadradinhos menores. */
+.widget-board { display: grid; justify-content: center; }
+.widget-board .months:empty { display: none; }
+.whole .widget-board { --cell: 4.4px; --gap: 1px; --step: 5.4px; }
+.whole .months { font-size: 9px; height: 15px; }
+.whole .cells i { border-radius: 1px; }
 .widget-grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, var(--cell)); grid-auto-columns: var(--cell); gap: var(--gap); justify-content: center; }
 
 @media (max-width: 560px) {

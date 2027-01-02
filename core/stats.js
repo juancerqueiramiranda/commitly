@@ -1,7 +1,7 @@
 // Cálculos compartilhados entre o PC (window.Stats) e o iPhone (embutido por iphone/build.mjs).
 const Stats = (() => {
   const QUERY =
-    "query { viewer { login name avatarUrl(size: 96) contributionsCollection { contributionCalendar { totalContributions weeks { contributionDays { date weekday contributionCount contributionLevel } } } } } }";
+    "query { viewer { login name avatarUrl(size: 96) contributionsCollection { contributionYears contributionCalendar { totalContributions weeks { contributionDays { date weekday contributionCount contributionLevel } } } } } }";
   const LEVELS = ["NONE", "FIRST_QUARTILE", "SECOND_QUARTILE", "THIRD_QUARTILE", "FOURTH_QUARTILE"];
   const MONTHS = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 
@@ -35,6 +35,7 @@ const Stats = (() => {
       login: v.login,
       name: v.name || v.login,
       avatar: v.avatarUrl,
+      years: v.contributionsCollection.contributionYears || [],
       total: cal.totalContributions,
       weeks,
       ...streaks(weeks.flat()),

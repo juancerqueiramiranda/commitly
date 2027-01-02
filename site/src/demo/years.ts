@@ -1,31 +1,22 @@
-import Calendar from "@calendar";
-import Stats, { type Contributions } from "@stats";
-import { PAST_YEARS, allDays } from "./data";
+import type { History } from "./data";
 import { slideTo } from "./pixels";
 import { byId, days, renderBoard } from "./render";
 
 /** As abas de ano do app, com dados de exemplo. */
-export function setupYears(data: Contributions): void {
+export function setupYears(history: History): void {
   const island = byId("island");
   const tabs = byId("years");
-  const all = allDays(data);
-  const today = all.at(-1)?.date ?? "";
-  const current = Number(today.slice(0, 4));
 
   const choose = (button: HTMLButtonElement, year: number) => {
-    const board = Calendar.build(all, year, today);
-    const record = year === current
-      ? `Recorde: ${days(data.longest)}`
-      : `Recorde de ${year}: ${days(Stats.streaks(board.weeks.flat()).longest)}`;
-    renderBoard(board, record);
+    const record = days(history.record(year));
+    renderBoard(history.board(year), year === history.current ? `Recorde: ${record}` : `Recorde de ${year}: ${record}`);
     for (const option of tabs.querySelectorAll("button")) {
       option.setAttribute("aria-pressed", String(option === button));
     }
     slideTo(button);
   };
 
-  const buttons = Array.from({ length: PAST_YEARS + 1 }, (_, index) => {
-    const year = current - PAST_YEARS + index;
+  const buttons = history.years.map((year) => {
     const button = document.createElement("button");
     button.textContent = String(year);
     button.addEventListener("click", () => choose(button, year));
@@ -35,7 +26,7 @@ export function setupYears(data: Contributions): void {
 
   const reset = () => {
     const last = buttons.at(-1);
-    if (last) choose(last, current);
+    if (last) choose(last, history.current);
   };
   reset();
 
