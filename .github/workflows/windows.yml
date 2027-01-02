@@ -1,42 +1,18 @@
-# Só desta branch: compara o uso de memória de cada ajuste.
 name: Instalador do Windows
 on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
-  build:
+  atualizar:
     runs-on: windows-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with: { node-version: 22 }
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-        with: { workspaces: pc/src-tauri -> target }
-      - run: npm ci
-      - run: npm run sync
-      - shell: pwsh
-        run: |
-          '{"identifier":"app.commitly.medicao","productName":"CommitlyMedicao"}' | Set-Content medicao.json
-          cd pc; npx tauri build --config ../medicao.json
-          Copy-Item src-tauri/target/release/commitly.exe ../CommitlyMedicao.exe
-      - uses: actions/upload-artifact@v4
-        with: { name: medicao, path: CommitlyMedicao.exe }
-  medir:
-    needs: build
-    runs-on: windows-latest
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        nomes: ["base,nogpu-low", "nogpu-in-low,tudo"]
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
-        with: { name: medicao }
+        with: { name: Commitly-Setup, run-id: 53267747666, github-token: "${{ github.token }}" }
       - shell: pwsh
-        run: ./medicao/medir.ps1 -Exe ./CommitlyMedicao.exe -Only ("${{ matrix.nomes }}" -split ",")
-      - uses: actions/upload-artifact@v4
-        with: { name: "telas-${{ strategy.job-index }}", path: "tela-*.png" }
+        run: |
+          Invoke-WebRequest "https://github.com/juancerqueiramiranda/commitly/releases/download/v0.5.1/Commitly-Setup.exe" -OutFile antiga.exe
+          ./medicao/atualizar.ps1 -Old ./antiga.exe -Setup ./Commitly-Setup.exe
