@@ -45,7 +45,12 @@ function Invoke-Page($js) {
     try { $url = (Invoke-RestMethod "http://127.0.0.1:$Port/json" | ForEach-Object { $_ } | Where-Object type -eq "page" | Select-Object -First 1).webSocketDebuggerUrl } catch { }
     if (-not $url) { Start-Sleep -Milliseconds 500 }
   }
-  if (-not $url) { throw "pagina nao respondeu" }
+  if (-not $url) {
+    Get-Tree $app.Id | ForEach-Object { Write-Host "$($_.ProcessId) $($_.Name) $($_.CommandLine)" }
+    Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object LocalPort -eq $Port | Out-String | Write-Host
+    try { Write-Host (Invoke-WebRequest "http://127.0.0.1:$Port/json" -UseBasicParsing).Content } catch { Write-Host "http: $_" }
+    throw "pagina nao respondeu"
+  }
   $ws = [Net.WebSockets.ClientWebSocket]::new(); $none = [Threading.CancellationToken]::None
   $ws.ConnectAsync([Uri]$url, $none).Wait()
   $msg = @{ id = 1; method = "Runtime.evaluate"; params = @{ expression = $js; awaitPromise = $true; returnByValue = $true } } | ConvertTo-Json -Depth 5 -Compress
