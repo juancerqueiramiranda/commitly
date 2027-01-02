@@ -3,6 +3,8 @@ import Stats, { type Contributions, type Day } from "@stats";
 const LEVELS = ["NONE", "FIRST_QUARTILE", "SECOND_QUARTILE", "THIRD_QUARTILE", "FOURTH_QUARTILE"];
 const STREAK = 23;
 const DAY_MS = 24 * 60 * 60 * 1000;
+/** Quantos anos antigos a demonstração mostra. */
+export const PAST_YEARS = 2;
 
 interface ApiDay {
   date: string;
@@ -37,7 +39,7 @@ function levelFor(count: number): string {
 }
 
 /** Dias anteriores aos do quadro principal, para os anos antigos da demonstração. */
-export function sampleHistory(firstDay: string, years: number): Day[] {
+function sampleHistory(firstDay: string, years: number): Day[] {
   const random = seeded(31);
   const end = Date.parse(firstDay);
   const start = Date.UTC(new Date(end).getUTCFullYear() - years, 0, 1);
@@ -79,4 +81,11 @@ export function sampleContributions(today: Date): Contributions {
       },
     },
   });
+}
+
+/** Todos os dias do quadro de exemplo, com os anos antigos. */
+export function allDays(data: Contributions): Day[] {
+  const recent = data.weeks.flat();
+  const first = recent[0]?.date;
+  return first ? [...sampleHistory(first, PAST_YEARS), ...recent] : [];
 }

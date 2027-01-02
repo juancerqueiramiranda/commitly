@@ -1,18 +1,15 @@
 import Calendar from "@calendar";
 import Stats, { type Contributions } from "@stats";
-import { sampleHistory } from "./data";
+import { PAST_YEARS, allDays } from "./data";
 import { byId, days, renderBoard } from "./render";
-
-const PAST_YEARS = 2;
 
 /** As abas de ano do app, com dados de exemplo. */
 export function setupYears(data: Contributions): void {
   const island = byId("island");
   const tabs = byId("years");
-  const recent = data.weeks.flat();
-  const today = recent.at(-1)?.date ?? "";
+  const all = allDays(data);
+  const today = all.at(-1)?.date ?? "";
   const current = Number(today.slice(0, 4));
-  const all = [...sampleHistory(recent[0]?.date ?? today, PAST_YEARS), ...recent];
 
   const choose = (button: HTMLButtonElement, year: number) => {
     const board = Calendar.build(all, year, today);

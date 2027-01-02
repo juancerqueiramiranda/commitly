@@ -1,11 +1,18 @@
 import Flame from "@flame";
 import FlameRing from "@ring";
-import type { Contributions, Day } from "@stats";
-import { COMMITTERS, RUNNERS, type Group, type Person } from "./people";
+import Stats, { type Contributions, type Day } from "@stats";
+import { allDays } from "./data";
+import { OWNER, PEOPLE, calendarOf, type Group, type Person } from "./people";
 import { byId } from "./render";
 
 type Kind = "streak" | "commits";
 type Period = "month" | "year";
+
+/** Uma pessoa com o calendário dela. */
+interface Member {
+  person: Person;
+  days: Day[];
+}
 
 /** Uma linha do ranking: a pessoa, o número que vale e o detalhe ao lado. */
 interface Entry {
@@ -15,32 +22,30 @@ interface Entry {
 }
 
 const TITLES: Record<Kind, string> = { streak: "Sequência", commits: "Commits" };
-/** Quem venceu o mês e o ano que já acabaram, neste exemplo. */
-const WINNERS: Record<Period, string> = { month: "David", year: "João" };
+/** O recorde é o do último ano, como no app. */
+const RECORD_DAYS = 365;
 const PODIUM = 3;
 const numbers = new Intl.NumberFormat("pt-BR");
 
 const isPeriod = (value: string | undefined): value is Period => value === "month" || value === "year";
 const isGroup = (value: string | undefined): value is Group => value === "friends" || value === "everyone";
 
-/** A sequência de todos, com o dono do quadro na frente. */
-function streakEntries(data: Contributions, group: Group): Entry[] {
-  const owner = { name: "Juan", color: "", streak: data.current, record: data.longest, friend: true };
-  return [owner, ...RUNNERS]
-    .filter(({ friend }) => friend || group === "everyone")
-    .map((person) => ({ person, main: `${person.streak} dias`, extra: `recorde: ${person.record}` }));
+function streakEntries(members: Member[]): Entry[] {
+  return members
+    .map(({ person, days }) => ({ person, ...Stats.streaks(days.slice(-RECORD_DAYS)) }))
+    .sort((a, b) => b.current - a.current || b.longest - a.longest)
+    .map(({ person, current, longest }) => ({ person, main: `${current} dias`, extra: `recorde: ${longest}` }));
 }
 
-/** Os commits das datas que começam com `period`, no ritmo de cada pessoa. */
-function commitEntries(days: Day[], group: Group, period: string): Entry[] {
-  const counts = days.filter((day) => day.date.startsWith(period)).map((day) => day.count);
-  const total = counts.reduce((sum, count) => sum + count, 0);
-  const best = Math.max(0, ...counts);
-  return COMMITTERS.filter(({ lists }) => lists.includes(group)).map((person) => ({
-    person,
-    main: numbers.format(Math.round(total * person.pace)),
-    extra: `melhor dia: ${Math.round(best * person.pace)}`,
-  }));
+/** Os commits das datas que começam com `period`. No empate vale o melhor dia. */
+function commitEntries(members: Member[], period: string): Entry[] {
+  return members
+    .map(({ person, days }) => {
+      const counts = days.filter((day) => day.date.startsWith(period)).map((day) => day.count);
+      return { person, total: counts.reduce((sum, count) => sum + count, 0), best: Math.max(0, ...counts) };
+    })
+    .sort((a, b) => b.total - a.total || b.best - a.best)
+    .map(({ person, total, best }) => ({ person, main: numbers.format(total), extra: `melhor dia: ${best}` }));
 }
 
 function part(className: string, text = ""): HTMLElement {
@@ -102,6 +107,13 @@ function line({ person, main, extra }: Entry, index: number): HTMLElement {
   return row;
 }
 
+/** O mês ou o ano que acabou por último, como começo de uma data. */
+function lastPeriod(period: Period, today: string): string {
+  const [year = 0, month = 1] = today.split("-").map(Number);
+  if (period === "year") return String(year - 1);
+  return month === 1 ? `${year - 1}-12` : `${year}-${String(month - 1).padStart(2, "0")}`;
+}
+
 /** O mês por extenso ou o ano, a partir do começo de uma data. */
 const periodName = (period: string) =>
   period.length === 4 ? period : new Date(`${period}-15T12:00:00`).toLocaleDateString("pt-BR", { month: "long" });
@@ -125,14 +137,12 @@ function leaderRow({ person, main }: Entry, kind: Kind, since: string): HTMLElem
 }
 
 /** Quem venceu o mês ou o ano que já acabou, no canto do pódio. */
-function pastWinner(period: Period, today: string): HTMLElement {
-  const [year = 0, month = 1] = today.split("-").map(Number);
-  const before = month === 1 ? `${year - 1}-12` : `${year}-${String(month - 1).padStart(2, "0")}`;
+function pastWinner({ person }: Entry, period: string): HTMLElement {
   const item = document.createElement("li");
   item.className = "past";
   const name = document.createElement("b");
-  name.textContent = WINNERS[period];
-  item.append(`Venceu ${periodName(period === "year" ? String(year - 1) : before)}`, name);
+  name.textContent = person.name;
+  item.append(`Venceu ${periodName(period)}`, name);
   return item;
 }
 
@@ -143,7 +153,8 @@ export function setupRanking(data: Contributions): void {
   const board = byId("board");
   const list = byId("rank-list");
   const buttons = [...ranking.querySelectorAll<HTMLButtonElement>("[data-group], [data-period]")];
-  const days = data.weeks.flat();
+  const days = allDays(data);
+  const everyone = [{ person: OWNER, days }, ...PEOPLE.map((person) => ({ person, days: calendarOf(person, days) }))];
   const today = days.at(-1)?.date ?? "";
   let kind: Kind = "streak";
   let period: Period = "month";
@@ -151,12 +162,15 @@ export function setupRanking(data: Contributions): void {
 
   const draw = () => {
     const since = today.slice(0, period === "month" ? 7 : 4);
-    const entries = kind === "streak" ? streakEntries(data, group) : commitEntries(days, group, since);
+    const before = lastPeriod(period, today);
+    const members = everyone.filter(({ person }) => person.lists.includes(group));
+    const entries = kind === "streak" ? streakEntries(members) : commitEntries(members, since);
+    const winners = kind === "commits" ? commitEntries(members, before).slice(0, 1) : [];
 
     byId("rank-title").textContent = TITLES[kind];
     byId("rank-period").hidden = kind === "streak";
     byId("podium").replaceChildren(...entries.slice(0, PODIUM).map((entry, index) => podiumPlace(entry, index, kind)));
-    if (kind === "commits") byId("podium").append(pastWinner(period, today));
+    byId("podium").append(...winners.map((entry) => pastWinner(entry, before)));
     byId("rank-leader").replaceChildren(...entries.slice(0, 1).map((entry) => leaderRow(entry, kind, since)));
     list.replaceChildren(...entries.slice(PODIUM).map(line));
     list.scrollTop = 0;
