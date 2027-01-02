@@ -1,9 +1,13 @@
-// Tela do ranking: "Amigos" (quem se segue dos dois lados) e "Todos" (quem aceitou participar).
+// Tela dos rankings de sequência e de commits. "Amigos" são as pessoas que se seguem dos dois lados;
+// "Todos", quem aceitou participar.
 const Ranking = (() => {
   const FRESH_MS = 10 * 60 * 1000;
   const PODIUM = 3;
+  const TITLES = { streak: "Sequência", commits: "Commits" };
   const cache = {};
-  let group = "friends";
+  const choice = { kind: "streak", period: "month", group: "friends" };
+  // Cada busca ganha um número: resposta de uma tela que já não está à vista é ignorada.
+  let turn = 0;
 
   const el = (tag, className, text = "") => {
     const node = document.createElement(tag);
@@ -24,6 +28,10 @@ const Ranking = (() => {
   }
 
   const days = (p) => `${nf.format(p.current)}${p.more ? "+" : ""} ${p.current === 1 ? "dia" : "dias"}`;
+  const SCORE = {
+    streak: { main: days, extra: (p) => `recorde: ${nf.format(p.longest)}` },
+    commits: { main: (p) => nf.format(p.total), extra: (p) => `melhor dia: ${nf.format(p.best)}` },
+  };
 
   // As cores da coroa são ligadas por nome, e as do quadro somem quando ele está escondido.
   // Por isso a cópia leva nomes próprios.
@@ -35,22 +43,39 @@ const Ranking = (() => {
     return box.content.firstElementChild;
   }
 
+  // Na sequência, quem está na frente ganha a chama em volta da foto. Nos commits, a coroa.
+  function prize(node) {
+    if (choice.kind === "commits") return node.append(crown());
+    const ring = el("canvas", "ring");
+    node.classList.add("burning");
+    node.append(ring);
+    FlameRing.start(ring);
+  }
+
   function podium(p) {
     const { node, face, name } = person(p, `place p${p.place}`);
-    if (p.place === 1) node.append(crown());
-    node.append(face, name, el("span", "step", days(p)));
+    if (p.place === 1 && (p.current || p.total)) prize(node);
+    node.append(face, name, el("span", "step", SCORE[choice.kind].main(p)));
     return node;
   }
 
   function line(p) {
     const { node, face, name } = person(p, "line");
-    node.append(el("span", "pos", p.place), face, name, el("span", "days", days(p)), el("span", "best", `recorde: ${nf.format(p.longest)}`));
+    const { main, extra } = SCORE[choice.kind];
+    node.append(el("span", "pos", p.place), face, name, el("span", "days", main(p)), el("span", "best", extra(p)));
     return node;
   }
 
+  /** Quem ganhou o mês ou o ano que já acabou. */
+  function winner(p, when) {
+    if (!p?.total) return;
+    const { node, face, name } = person(p, "winner");
+    node.append(crown(), el("span", "when", `Venceu ${when}`), face, name, el("span", "days", nf.format(p.total)));
+    $("rank-winner").replaceChildren(node);
+  }
+
   function message(text, ...buttons) {
-    $("podium").replaceChildren();
-    $("rank-list").replaceChildren();
+    for (const part of ["podium", "rank-list", "rank-winner"]) $(part).replaceChildren();
     $("rank-message").replaceChildren(el("p", "", text));
     if (buttons.length) {
       const row = el("div", "row");
@@ -66,87 +91,130 @@ const Ranking = (() => {
     return node;
   }
 
-  function draw(result) {
-    const people = RankingOrder.order(result);
-    $("rank-join").hidden = group !== "everyone";
+  /** Devolve se havia gente para mostrar. */
+  function draw(result, period) {
+    const people = RankingOrder.order(result, choice.kind, period);
+    $("rank-join").hidden = choice.group !== "everyone";
     $("rank-join").textContent = result.joined ? "Sair da lista" : "Participar";
-    if (group === "friends" && people.length < 2) {
-      return message("Ninguém que você segue no GitHub te segue de volta ainda. Quando alguém seguir, aparece aqui.");
+    if (choice.group === "friends" && people.length < 2) {
+      message("Ninguém que você segue no GitHub te segue de volta ainda. Quando alguém seguir, aparece aqui.");
+      return false;
     }
-    if (!people.length) return message("Ninguém entrou ainda. Que tal ser a primeira pessoa?");
+    if (!people.length) {
+      message("Ninguém entrou ainda. Que tal ser a primeira pessoa?");
+      return false;
+    }
     $("rank-message").hidden = true;
+    $("rank-winner").replaceChildren();
     $("podium").replaceChildren(...people.slice(0, PODIUM).map(podium));
     $("rank-list").replaceChildren(...people.slice(PODIUM).map(line));
     $("rank-list").querySelector(".me")?.scrollIntoView({ block: "center" });
+    return true;
   }
 
   const problem = (e) => MESSAGES[e] || MESSAGES.other;
 
+  const key = (year) => choice.group + (year ?? "");
+
+  /** O que já foi buscado há pouco para esta conta. */
+  function saved(year) {
+    const found = cache[key(year)];
+    return found?.login === data?.login && Date.now() - found?.at < FRESH_MS ? found.result : null;
+  }
+
+  async function search(year = null) {
+    const known = saved(year);
+    if (known) return known;
+    const [place, login] = [key(year), data?.login];
+    const result = await invoke("fetch_ranking", { group: choice.group, year });
+    cache[place] = { at: Date.now(), login, result };
+    return result;
+  }
+
   async function load() {
-    const wanted = group;
-    const login = data?.login;
-    const saved = cache[wanted];
-    $("rank-join").hidden = true;
-    if (saved?.login === login && Date.now() - saved.at < FRESH_MS) return draw(saved.result);
-    message("Buscando as sequências…");
-    try {
-      const result = await invoke("fetch_ranking", { group: wanted });
-      cache[wanted] = { at: Date.now(), login, result };
-      if (group === wanted) draw(result);
-    } catch (e) {
-      if (group === wanted) message(problem(e), button("Tentar de novo", "glass", load));
+    const mine = ++turn;
+    const today = localDate();
+    const monthly = choice.period === "month";
+    if (!saved()) {
+      $("rank-join").hidden = true;
+      message("Buscando o ranking…");
     }
+    try {
+      const result = await search();
+      if (mine !== turn || !draw(result, today.slice(0, monthly ? 7 : 4)) || choice.kind === "streak") return;
+      if (!monthly) return lastYear(mine, Number(today.slice(0, 4)) - 1);
+      const month = RankingOrder.lastMonth(today);
+      const name = new Date(`${month}-15T12:00:00`).toLocaleDateString("pt-BR", { month: "long" });
+      winner(RankingOrder.order(result, "commits", month)[0], name);
+    } catch (e) {
+      if (mine === turn) message(problem(e), button("Tentar de novo", "glass", load));
+    }
+  }
+
+  // O ano passado vem em outra busca. Se ela falhar, o ranking continua na tela sem essa linha.
+  async function lastYear(mine, year) {
+    try {
+      const result = await search(year);
+      if (mine === turn) winner(RankingOrder.champion(result), year);
+    } catch { /* Sem o ano passado, só falta a linha de quem venceu. */ }
   }
 
   // Entrar pede confirmação, porque o nome passa a ser visto por quem a pessoa não conhece.
   function askToJoin() {
+    turn++;
     $("rank-join").hidden = true;
     message(
-      "Seu nome, sua foto e sua sequência do GitHub vão aparecer para todos que usam o Commitly. Para confirmar que é você, o servidor usa seu acesso uma vez e não guarda. Você pode sair quando quiser.",
+      "Seu nome, sua foto, sua sequência e suas contribuições do GitHub vão aparecer para todos que usam o Commitly. Para confirmar que é você, o servidor usa seu acesso uma vez e não guarda. Você pode sair quando quiser.",
       button("Quero participar", "primary", () => change("join_ranking")),
       button("Agora não", "glass", load),
     );
   }
 
   async function change(command) {
+    const mine = ++turn;
     $("rank-join").hidden = true;
     message("Só um instante…");
     try {
       await invoke(command);
-      delete cache.everyone;
-      if (group === "everyone") load();
+      for (const place of Object.keys(cache)) if (place.startsWith("everyone")) delete cache[place];
+      if (mine === turn) load();
     } catch (e) {
-      if (group === "everyone") message(problem(e), button("Voltar para a lista", "glass", load));
+      if (mine === turn) message(problem(e), button("Voltar para a lista", "glass", load));
     }
   }
 
   function choose(next) {
-    group = next;
-    for (const b of document.querySelectorAll("[data-group]")) {
-      const on = b.dataset.group === group;
+    Object.assign(choice, next);
+    $("rank-title").textContent = TITLES[choice.kind];
+    $("rank-period").hidden = choice.kind === "streak";
+    for (const b of document.querySelectorAll("#ranking [data-group], #ranking [data-period]")) {
+      const on = b.dataset.group === choice.group || b.dataset.period === choice.period;
       b.setAttribute("aria-pressed", on);
       if (on) Size.slide(b);
     }
     load();
   }
 
-  function open() {
+  function open(kind) {
     $("board").hidden = true;
     $("ranking").hidden = false;
-    choose(group);
+    choose({ kind });
   }
 
   function close() {
     if (!$("ranking").hidden) showBoard();
   }
 
-  $("open-ranking").addEventListener("click", open);
+  $("open-streaks").addEventListener("click", () => open("streak"));
+  $("open-commits").addEventListener("click", () => open("commits"));
   $("close-ranking").addEventListener("click", close);
   $("rank-join").addEventListener("click", () => {
     if (cache.everyone?.result.joined) change("leave_ranking");
     else askToJoin();
   });
-  for (const b of document.querySelectorAll("[data-group]")) b.addEventListener("click", () => choose(b.dataset.group));
+  for (const b of document.querySelectorAll("#ranking [data-group], #ranking [data-period]")) {
+    b.addEventListener("click", () => choose({ ...b.dataset }));
+  }
 
   return { close };
 })();

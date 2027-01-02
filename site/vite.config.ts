@@ -10,6 +10,7 @@ export default defineConfig({
       "@calendar": `${root}core/calendar.js`,
       "@pixels": `${root}core/pixels.js`,
       "@flame": `${root}core/flame.js`,
+      "@ring": `${root}core/ring.js`,
       "@badges": `${root}core/badges.css`,
       "@ranking": `${root}pc/ui/ranking.css`,
     },
@@ -21,9 +22,12 @@ export default defineConfig({
       // Aqui a exportação no formato do Node dá lugar à que o site entende.
       name: "export-core",
       transform: (code, id) => {
-        const names: Record<string, string> = { stats: "Stats", calendar: "Calendar", pixels: "Pixels", flame: "Flame" };
+        const names: Record<string, string> = { stats: "Stats", calendar: "Calendar", pixels: "Pixels", flame: "Flame", ring: "FlameRing" };
         const name = names[/\/core\/(\w+)\.js$/.exec(id)?.[1] ?? ""];
-        return name ? { code: code.replace(/^if \(typeof module.*$/m, `export default ${name};`), map: null } : null;
+        if (!name) return null;
+        // A chama em volta da foto solta as mesmas fagulhas de flame.js, que no app já está na página.
+        const needs = name === "FlameRing" ? 'import Flame from "@flame";\n' : "";
+        return { code: needs + code.replace(/^if \(typeof module.*$/m, `export default ${name};`), map: null };
       },
     },
   ],

@@ -17,7 +17,7 @@ Contribuições em repositórios privados só entram se a opção de mostrá-las
 
 **Anos:** o painel abre no ano atual, e as abas no alto mostram os anteriores. A sequência não zera na virada do ano.
 
-**Ranking:** o botão do pódio mostra quem está com a maior sequência. Em **Amigos** aparece quem você segue no GitHub e te segue de volta. Em **Todos** só aparece quem escolheu participar, e dá para sair quando quiser. O servidor do Commitly guarda só o número da conta no GitHub e a data em que ela entrou; as sequências vêm direto do GitHub. Para confirmar quem é você, o app mostra seu acesso ao servidor ao entrar e ao sair, e ele não fica guardado.
+**Rankings:** a chama mostra quem está com a maior sequência, e o pódio, quem fez mais commits no mês ou no ano. Nos commits também aparece quem venceu o mês ou o ano anterior; eles contam tudo o que o GitHub soma no quadro, como PRs e issues. Em **Amigos** aparece quem você segue no GitHub e te segue de volta. Em **Todos** só aparece quem escolheu participar, e dá para sair quando quiser. O servidor do Commitly guarda só o número da conta no GitHub e a data em que ela entrou; os números vêm direto do GitHub. Para confirmar quem é você, o app mostra seu acesso ao servidor ao entrar e ao sair, e ele não fica guardado.
 
 Atualiza a cada 15 minutos e some quando há algo em tela cheia.
 

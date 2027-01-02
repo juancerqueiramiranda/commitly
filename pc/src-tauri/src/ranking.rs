@@ -1,5 +1,5 @@
-//! Ranking de sequência. "Amigos" são as pessoas que se seguem dos dois lados; "Todos", quem aceitou participar.
-//! As sequências vêm sempre do GitHub. O servidor do Commitly só guarda quem participa.
+//! Rankings de sequência e de commits. "Amigos" são as pessoas que se seguem dos dois lados; "Todos", quem aceitou participar.
+//! Os números vêm sempre do GitHub. O servidor do Commitly só guarda quem participa.
 
 use crate::github::{self, Access, Fetching};
 use reqwest::Method;
@@ -15,7 +15,9 @@ const MAX_PEOPLE: usize = 300;
 const MAX_PAGES: usize = 10;
 
 const FOLLOWING: &str = "query($after: String) { viewer { id following(first: 100, after: $after) { pageInfo { hasNextPage endCursor } nodes { id isFollowingViewer } } } }";
-const PEOPLE: &str = "query($ids: [ID!]!) { nodes(ids: $ids) { ... on User { id login name avatarUrl(size: 96) contributionsCollection { contributionCalendar { weeks { contributionDays { contributionCount } } } } } } }";
+const PEOPLE: &str = "query($ids: [ID!]!) { nodes(ids: $ids) { ... on User { id login name avatarUrl(size: 96) contributionsCollection { contributionCalendar { weeks { contributionDays { date contributionCount } } } } } } }";
+/// Só a soma de um ano fechado, para saber quem venceu.
+const PEOPLE_YEAR: &str = "query($ids: [ID!]!, $from: DateTime!, $to: DateTime!) { nodes(ids: $ids) { ... on User { id login name avatarUrl(size: 96) contributionsCollection(from: $from, to: $to) { contributionCalendar { totalContributions } } } } }";
 
 /// Quem segue de volta nesta página.
 fn mutuals(following: &Value) -> Vec<String> {
@@ -74,12 +76,20 @@ fn is_partial(answer: &Value) -> bool {
     answer["errors"].as_array().into_iter().flatten().any(|e| e["type"] != "NOT_FOUND")
 }
 
+fn people_body(ids: &[String], year: Option<u16>) -> Value {
+    let Some(year) = year else {
+        return json!({ "query": PEOPLE, "variables": { "ids": ids } });
+    };
+    let (from, to) = github::year_range(year);
+    json!({ "query": PEOPLE_YEAR, "variables": { "ids": ids, "from": from, "to": to } })
+}
+
 /// Se um grupo é pesado demais, tenta de novo pela metade, para ninguém sumir da lista em silêncio.
-async fn people(fetching: &Fetching, ids: &[String]) -> Result<Vec<Value>, String> {
+async fn people(fetching: &Fetching, ids: &[String], year: Option<u16>) -> Result<Vec<Value>, String> {
     let mut found = Vec::new();
     let mut waiting: Vec<&[String]> = ids.chunks(GROUP).collect();
     while let Some(group) = waiting.pop() {
-        let answer = match github::ask(fetching, json!({ "query": PEOPLE, "variables": { "ids": group } })).await {
+        let answer = match github::ask(fetching, people_body(group, year)).await {
             Ok((answer, _)) => answer,
             Err(e) if e == github::TOO_HEAVY && group.len() > 1 => {
                 let (left, right) = group.split_at(group.len() / 2);
@@ -102,8 +112,9 @@ async fn people(fetching: &Fetching, ids: &[String]) -> Result<Vec<Value>, Strin
     Ok(found)
 }
 
+/// Sem `year`, traz os dias dos últimos 12 meses.
 #[tauri::command]
-pub async fn fetch_ranking(group: String, fetching: State<'_, Fetching>) -> Result<Value, String> {
+pub async fn fetch_ranking(group: String, year: Option<u16>, fetching: State<'_, Fetching>) -> Result<Value, String> {
     let (me, mut ids) = if group == "everyone" {
         let (me, _) = viewer(&fetching).await?;
         (me, member_ids(&server(Method::GET, None).await?))
@@ -112,7 +123,7 @@ pub async fn fetch_ranking(group: String, fetching: State<'_, Fetching>) -> Resu
     };
     ids.truncate(MAX_PEOPLE);
     let joined = ids.contains(&me);
-    Ok(json!({ "me": me, "joined": joined, "people": people(&fetching, &ids).await? }))
+    Ok(json!({ "me": me, "joined": joined, "people": people(&fetching, &ids, year).await? }))
 }
 
 /// O acesso vai ao servidor só para provar quem é a pessoa. Uma chave colada pode ter
@@ -154,6 +165,15 @@ mod tests {
         assert!(!is_partial(&json!({ "data": {} })));
         assert!(!is_partial(&json!({ "errors": [{ "type": "NOT_FOUND" }] })));
         assert!(is_partial(&json!({ "errors": [{ "type": "RESOURCE_LIMITS_EXCEEDED" }] })));
+    }
+
+    #[test]
+    fn closed_year_asks_only_for_the_sum() {
+        let ids = ["a".to_string()];
+        let body = people_body(&ids, Some(2026));
+        assert_eq!(body["variables"], json!({ "ids": ["a"], "from": "2026-01-01T00:00:00Z", "to": "2026-12-31T23:59:59Z" }));
+        assert!(body["query"].as_str().unwrap().contains("totalContributions"));
+        assert_eq!(people_body(&ids, None)["variables"], json!({ "ids": ["a"] }));
     }
 
     #[test]

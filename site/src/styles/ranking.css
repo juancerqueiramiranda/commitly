@@ -11,5 +11,11 @@
   #ranking .line { grid-template-columns: 14px 20px 1fr auto; gap: 6px; padding: 0 4px; font-size: 12px; }
   #ranking .line .face { width: 20px; height: 20px; }
   #ranking .best, #ranking .rank-tools .sample { display: none; }
-  #ranking .rank-title { gap: 8px; }
+  #ranking .rank-title { gap: 5px; }
+  #rank-title { font-size: 14px; }
+  #ranking .sizes button { padding-inline: 5px; }
+  #ranking .rank-tools .glass { padding-inline: 8px; }
+  #ranking .winner { grid-template-columns: auto 1fr; gap: 6px; padding: 0 8px; font-size: 12px; }
+  #ranking .winner .when { font-size: 11px; }
+  #ranking .winner .crown, #ranking .winner .face, #ranking .winner .days { display: none; }
 }

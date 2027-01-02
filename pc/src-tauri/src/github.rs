@@ -102,10 +102,16 @@ pub async fn fetch_contributions(fetching: State<'_, Fetching>) -> Result<Value,
     Ok(ask(&fetching, json!({ "query": QUERY })).await?.0)
 }
 
+/// O primeiro e o último instante do ano, como o GitHub pede.
+pub fn year_range(year: u16) -> (String, String) {
+    (format!("{year:04}-01-01T00:00:00Z"), format!("{year:04}-12-31T23:59:59Z"))
+}
+
 fn year_body(year: u16) -> Value {
+    let (from, to) = year_range(year);
     json!({
         "query": YEAR_QUERY,
-        "variables": { "from": format!("{year:04}-01-01T00:00:00Z"), "to": format!("{year:04}-12-31T23:59:59Z") },
+        "variables": { "from": from, "to": to },
     })
 }
 

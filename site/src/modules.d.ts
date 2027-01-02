@@ -56,5 +56,13 @@ declare module "@flame" {
   export default Flame;
 }
 
+declare module "@ring" {
+  const FlameRing: {
+    /** Anima enquanto o desenho estiver à vista. */
+    start(canvas: HTMLCanvasElement): void;
+  };
+  export default FlameRing;
+}
+
 declare module "@badges";
 declare module "@ranking";
