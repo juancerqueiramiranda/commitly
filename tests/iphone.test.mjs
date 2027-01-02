@@ -62,8 +62,8 @@ async function run({ access = "t", pending = null, valid = ["t"], net = true, ca
 
 test("widget médio cabe na largura e mostra os números", async () => {
   const r = await run({});
-  assert.ok(r.set); assert.ok(r.image.w <= 293, "largura " + r.image.w); assert.equal(r.cells, 23 * 7 - 5);
-  assert.ok(r.texts.includes("2 contribuições")); assert.ok(r.texts.includes("Sequência: 371 dias"));
+  assert.ok(r.set); assert.ok(r.image.w <= 293, "largura " + r.image.w); assert.equal(r.cells, 181);
+  assert.ok(r.texts.includes("2 no ano")); assert.ok(r.texts.includes("Sequência: 371 dias"));
   assert.equal(r.widget.url, "https://github.com/ana?tab=overview");
 });
 // Primeiro dia de uma lista de `size` dias que termina `ago` dias atrás, no fuso de quem roda o teste.
@@ -71,15 +71,14 @@ function startDate(size, ago = 0) {
   const now = new Date();
   return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() - ago - size + 1)).toISOString().slice(0, 10);
 }
-test("borda branca só no dia de hoje, na última semana que já chegou", async () => {
-  const size = 365 + new Date().getDay();
-  for (const [family, columns] of [["medium", 23], ["small", 10]]) {
+test("borda branca só no dia de hoje, na semana certa", async () => {
+  const size = 365 + new Date().getDay(), now = new Date(), month = now.getMonth();
+  const week = (from) => Math.floor((Math.round((new Date(now.getFullYear(), month, now.getDate()) - from) / 86400000) + from.getDay()) / 7);
+  const sinceHalf = week(new Date(now.getFullYear(), month < 6 ? 0 : 6, 1)), sinceYear = week(new Date(now.getFullYear(), 0, 1));
+  for (const [family, column, above] of [["medium", sinceHalf, 13], ["small", Math.min(sinceYear, 9), 0]]) {
     const r = await run({ family, counts: Array(size).fill(1), start: startDate(size) });
     assert.equal(r.borders.length, 1);
-    const now = new Date(), firstDay = new Date(now.getFullYear(), 0, 1);
-    const week = Math.floor((Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - firstDay) / 86400000) + firstDay.getDay()) / 7);
-    assert.equal(r.borders[0].x, 1 + Math.min(week, columns - 1) * 12.5); assert.equal(r.borders[0].y, 1 + new Date().getDay() * 12.5);
-    assert.ok(r.image.w <= 293, "largura " + r.image.w);
+    assert.equal(r.borders[0].x, 1 + column * 10.5); assert.equal(r.borders[0].y, above + 1 + now.getDay() * 10.5);
   }
 });
 test("dados salvos de outro dia não marcam o dia errado", async () => {
@@ -94,41 +93,48 @@ test("chama acesa com sequência, cinza sem, e a coroa no recorde", async () => 
 test("sem internet usa os dados salvos", async () => {
   const { file } = await run({});
   const r = await run({ net: false, cache: file });
-  assert.ok(r.texts.includes("Sem conexão")); assert.equal(r.cells, 23 * 7 - 5);
+  assert.ok(r.texts.includes("Sem conexão")); assert.equal(r.cells, 181);
 });
 const withYears = (json) => { json.data.viewer.contributionsCollection.contributionYears = [2026, 2024]; return json; };
-const CHOSEN = { "/commitly-escolha.json": '{"year":2026}' };
+const CHOSEN = { "/commitly-escolha.json": '{"period":"2026-1"}' };
 const YEAR = { files: CHOSEN, past: payload([...Array(360).fill(2), 0, 1, 1, 1, 1], "2026-01-01") };
-test("sem escolha mostra o ano atual, com a seta só para trás", async () => {
-  const r = await run({}); assert.deepEqual(r.actions, [["Ano anterior", "year:2026"]]); assert.ok(r.texts.includes("2027"));
+test("sem escolha mostra a metade atual, com a seta só para trás", async () => {
+  const r = await run({}); assert.deepEqual(r.actions, [["Seis meses antes", "2026-2"]]); assert.ok(r.texts.includes("jan–jun 2027"));
 });
-test("ano escolhido aparece inteiro, com o total, o recorde e as duas setas", async () => {
+test("metade escolhida mostra o total e o recorde do ano, com as duas setas", async () => {
   const r = await run(YEAR);
-  assert.equal(r.cells, 365); assert.ok(r.image.w <= 293.01, "largura " + r.image.w);
-  for (const text of ["724 contribuições", "2026", "Recorde de 2026: 360 dias", "Sequência: 371 dias", "Jan", "Dez"]) assert.ok(r.texts.includes(text), text);
-  assert.deepEqual(r.actions, [["Ano anterior", "year:2024"], ["Ano seguinte", "year:2027"]]);
+  assert.equal(r.cells, 181);
+  for (const text of ["724 no ano", "jan–jun 2026", "Recorde de 2026: 360 dias", "Sequência: 371 dias", "Jan", "Jun"]) assert.ok(r.texts.includes(text), text);
+  assert.ok(!r.texts.includes("Jul"));
+  assert.deepEqual(r.actions, [["Seis meses antes", "2024-2"], ["Seis meses depois", "2026-2"]]);
   assert.ok(r.asked[1].includes('from: "2026-01-01T00:00:00Z", to: "2026-12-31T23:59:59Z"'));
 });
-test("tocar na seta guarda o ano e busca só na primeira vez", async () => {
-  const tap = { action: { id: "year:2026" }, past: YEAR.past };
+test("o quadro tem a mesma medida em todos os períodos", async () => {
+  const now = await run({}), first = await run(YEAR);
+  const second = await run({ ...YEAR, files: { "/commitly-escolha.json": '{"period":"2026-2"}' } });
+  for (const r of [first, second]) { assert.deepEqual({ ...r.image }, { ...now.image }); assert.equal(r.rects[0].w, now.rects[0].w); }
+  assert.ok(now.image.w <= 293, "largura " + now.image.w);
+});
+test("tocar na seta guarda o período e busca só na primeira vez", async () => {
+  const tap = { action: { id: "2026-2" }, past: YEAR.past };
   const { file } = await run({});
   const first = await run({ ...tap, cache: file });
-  assert.ok(first.set); assert.ok(first.texts.includes("724 contribuições")); assert.equal(first.asked.length, 2);
-  const again = await run({ ...tap, cache: file, files: first.files });
-  assert.ok(again.texts.includes("724 contribuições")); assert.equal(again.asked.length, 0);
-  const back = await run({ action: { id: "year:2027" }, cache: file, files: again.files });
-  assert.ok(back.texts.includes("2 contribuições")); assert.equal(back.asked.length, 0);
-  assert.ok((await run({ files: back.files })).texts.includes("2 contribuições"));
+  assert.ok(first.set); assert.ok(first.texts.includes("jul–dez 2026")); assert.equal(first.asked.length, 2);
+  const again = await run({ ...tap, action: { id: "2026-1" }, cache: file, files: first.files });
+  assert.ok(again.texts.includes("jan–jun 2026")); assert.equal(again.asked.length, 0);
+  const back = await run({ action: { id: "2027-1" }, cache: file, files: again.files });
+  assert.ok(back.texts.includes("2 no ano")); assert.equal(back.asked.length, 0);
+  assert.equal(JSON.parse(back.files["/commitly-escolha.json"]).period, null);
 });
-test("ano escolhido sem internet usa o que foi salvo; sem nada salvo, mostra o atual", async () => {
+test("período escolhido sem internet usa o que foi salvo; sem nada salvo, mostra o atual", async () => {
   const { file, files } = await run(YEAR);
-  assert.ok((await run({ net: false, cache: file, files })).texts.includes("724 contribuições"));
-  assert.ok((await run({ net: false, cache: file, files: CHOSEN })).texts.includes("2 contribuições"));
+  assert.ok((await run({ net: false, cache: file, files })).texts.includes("724 no ano"));
+  assert.ok((await run({ net: false, cache: file, files: CHOSEN })).texts.includes("jan–jun 2027"));
 });
-test("Scriptable antigo, sem botão, mostra o ano atual sem setas", async () => {
+test("Scriptable antigo, sem botão, mostra o período atual sem setas", async () => {
   const r = await run({ buttons: false }); assert.ok(r.texts.includes("2 em 2027")); assert.deepEqual(r.actions, []);
 });
-test("widget pequeno fica no ano atual, sem setas", async () => {
+test("widget pequeno fica nas semanas atuais, sem setas", async () => {
   const r = await run({ ...YEAR, family: "small" }); assert.equal(r.asked.length, 1); assert.deepEqual(r.actions, []);
 });
 test("quadradinhos caem em pixels inteiros do iPhone", async () => {
@@ -151,7 +157,7 @@ test("entra com o código, sem client secret", async () => {
   assert.equal(r.alerts[0].title, "ABCD-1234"); assert.equal(r.copied, "ABCD-1234");
   assert.deepEqual(r.opened, ["https://github.com/login/device"]);
   assert.equal(r.access, saved("gho_novo", "ghr_novo")); assert.ok(!r.keys.has("commitly.login"));
-  assert.ok(r.posts.every((p) => p.client_id && !("client_secret" in p))); assert.ok(r.texts.includes("2 contribuições"));
+  assert.ok(r.posts.every((p) => p.client_id && !("client_secret" in p))); assert.ok(r.texts.includes("2 no ano"));
 });
 test("volta sem confirmar: mostra o mesmo código de novo", async () => {
   const r = await run({ ...inApp, login: [CODE, new Error("rede"), WAIT, WAIT, RENEWED], taps: [0, 1] });
@@ -202,7 +208,7 @@ test("chave antiga que ainda vale: no app, oferece a entrada por código e troca
 });
 test("chave antiga: cancelar mantém a chave, e o widget não pergunta nada", async () => {
   const r = await run({ access: "github_pat_x", valid: ["github_pat_x"], inWidget: false, login: [CODE], taps: [-1] });
-  assert.equal(r.access, "github_pat_x"); assert.ok(r.texts.includes("2 contribuições"));
+  assert.equal(r.access, "github_pat_x"); assert.ok(r.texts.includes("2 no ano"));
   assert.equal((await run({ access: "github_pat_x", valid: ["github_pat_x"] })).alerts.length, 0);
 });
 test("o Client ID do PC e o do iPhone são iguais", () => {

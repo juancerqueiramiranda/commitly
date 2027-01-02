@@ -1,6 +1,6 @@
 /* Medidas e cores iguais às de pc/ui/style.css, para a demonstração ser fiel ao app. */
 .island, .widget {
-  --cell: 10px; --gap: 2.5px;
+  --cell: 8.6px; --gap: 2px; --step: 10.6px;
   --text-on: #f1f5f2; --dim: #9aa69e;
   --l0: #1f2522; --l1: #0e4d2b; --l2: #0b7a3b; --l3: #22b14c; --l4: #3be467;
   color: var(--text-on); font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
@@ -57,8 +57,6 @@
 .year { overflow-x: auto; scrollbar-width: none; margin-top: 8px; }
 .year > * { width: calc(54 * var(--step)); }
 @media (min-width: 680px) { .year { overflow: visible; } }
-/* Dias que ainda não chegaram. */
-.cells .future { opacity: .45; }
 .months { position: relative; height: 16px; font-size: 11px; color: var(--dim); }
 .months span { position: absolute; }
 .grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, var(--cell)); grid-auto-columns: var(--cell); gap: var(--gap); margin-top: 3px; }
@@ -70,7 +68,7 @@
 .sample { font-size: 11px; color: #c3d6ca; }
 
 .widget {
-  --cell: 10px; --gap: 2.5px;
+  --cell: 8.6px; --gap: 2px; --step: 10.6px;
   width: 338px; height: 158px; padding: 14px 18px; border-radius: 24px;
   display: flex; flex-direction: column; justify-content: space-between; font-size: 12px; line-height: 1.3;
   background: linear-gradient(to bottom, var(--tab) 62%, var(--deep));
@@ -78,17 +76,14 @@
 .widget-row { display: flex; justify-content: space-between; align-items: center; }
 .widget-badge { display: flex; align-items: center; gap: 4px; }
 .widget-row #widget-name { flex: 1; }
-.widget-switch { display: flex; align-items: center; margin-left: 8px; border-radius: 10px; background: #ffffff1f; font-weight: 600; }
+.widget-switch { font-size: 11px; display: flex; align-items: center; margin-left: 8px; border-radius: 10px; background: #ffffff1f; font-weight: 600; }
 .widget-switch button { width: 30px; height: 20px; padding: 0; border: 0; background: none; color: inherit; font: 600 15px/1 inherit; font-family: inherit; cursor: pointer; }
 .widget-switch button:disabled { opacity: .25; cursor: default; }
 .widget-row b { font-size: 14px; font-weight: 600; }
-/* Ano antigo: o ano inteiro, com quadradinhos menores. */
-.widget-board { display: grid; justify-content: center; }
-.widget-board .months:empty { display: none; }
-.whole .widget-board { --cell: 4.4px; --gap: 1px; --step: 5.4px; }
-.whole .months { font-size: 9px; height: 15px; }
-.whole .cells i { border-radius: 1px; }
-.widget-grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, var(--cell)); grid-auto-columns: var(--cell); gap: var(--gap); justify-content: center; }
+/* Meio ano ocupa 26 ou 27 semanas; com largura fixa o quadro não muda de lugar ao trocar. */
+.widget-board { min-width: calc(27 * var(--step) - var(--gap)); align-self: center; }
+.widget-board .months { height: 13px; font-size: 9px; }
+.widget-grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, var(--cell)); grid-auto-columns: var(--cell); gap: var(--gap); }
 
 @media (max-width: 560px) {
   /* Com as abas de ano, o total não cabe ao lado do nome. */

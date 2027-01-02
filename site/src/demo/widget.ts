@@ -4,32 +4,38 @@ import crown from "../../../iphone/icons/coroa.png";
 import flameLit from "../../../iphone/icons/chama-acesa.png";
 import flameOut from "../../../iphone/icons/chama-apagada.png";
 import type { History } from "./data";
-import { byId, cells, days, plural, renderMonths } from "./render";
+import { byId, cells, days, numbers, renderMonths } from "./render";
 
-const WEEKS = 23;
+interface Period {
+  year: number;
+  half: 1 | 2;
+}
 
-/** O widget do iPhone com as setas de ano, como no Scriptable. */
+/** O widget do iPhone com as setas, que andam de meio em meio ano, como no Scriptable. */
 export function setupWidget(data: Contributions, history: History): void {
-  const widget = byId("widget");
   const back = byId("widget-back");
   const next = byId("widget-next");
-  let year = history.current;
+  const today = data.weeks.flat().at(-1)?.date ?? "";
+  const currentHalf = Number(today.slice(5, 7)) > 6 ? 2 : 1;
+  const periods = history.years
+    .flatMap((year): Period[] => [{ year, half: 1 }, { year, half: 2 }])
+    .filter(({ year, half }) => year < history.current || half <= currentHalf);
+  let at = periods.length - 1;
 
   const render = () => {
+    const { year, half } = periods[at] ?? { year: history.current, half: currentHalf };
     const board = history.board(year);
-    const past = year !== history.current;
-    const at = history.years.indexOf(year);
-    widget.classList.toggle("whole", past);
-    byId("widget-total").textContent = plural(board.total, "contribuição", "contribuições");
-    byId("widget-year").textContent = String(year);
-    renderMonths(byId("widget-months"), past ? board.weeks : []);
-    byId("widget-grid").replaceChildren(...cells((past ? board.weeks : Calendar.recent(board.weeks, WEEKS)).flat()));
-    byId("widget-record").textContent = `${past ? `Recorde de ${year}` : "Recorde"}: ${days(history.record(year))}`;
+    const weeks = Calendar.half(board.weeks, half);
+    byId("widget-total").textContent = `${numbers.format(board.total)} no ano`;
+    byId("widget-period").textContent = `${half === 1 ? "jan–jun" : "jul–dez"} ${year}`;
+    renderMonths(byId("widget-months"), weeks);
+    byId("widget-grid").replaceChildren(...cells(weeks.flat()));
+    byId("widget-record").textContent = `${year === history.current ? "Recorde" : `Recorde de ${year}`}: ${days(history.record(year))}`;
     back.toggleAttribute("disabled", at === 0);
-    next.toggleAttribute("disabled", at === history.years.length - 1);
+    next.toggleAttribute("disabled", at === periods.length - 1);
   };
   const move = (step: number) => {
-    year = history.years[history.years.indexOf(year) + step] ?? year;
+    at += step;
     render();
   };
 

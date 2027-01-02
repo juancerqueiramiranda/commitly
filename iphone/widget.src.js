@@ -10,17 +10,16 @@ const PENDING = "commitly.login";
 const CLIENT_ID = "Ov23lirm5jcga1gehtlG";
 const CODE_URL = "https://github.com/login/device/code";
 const TOKEN_URL = "https://github.com/login/oauth/access_token";
-const CELL = 10;
-const GAP = 2.5;
+const CELL = 8.6;
+const GAP = 2;
 // Folga em volta da grade, para a borda do dia de hoje não sair cortada.
 const EDGE = 2;
-// Um ano antigo aparece inteiro, então os quadradinhos encolhem para caber na largura.
-const WIDE = 293;
-const MONTHS_HEIGHT = 15;
+const MONTHS_HEIGHT = 13;
+// Meio ano ocupa 26 ou 27 semanas; com largura fixa o quadro não muda de lugar ao trocar.
+const HALF_WEEKS = 27;
 const GREENS = ["#1f2522", "#0e4d2b", "#0b7a3b", "#22b14c", "#3be467"];
 const TEXT = new Color("#f1f5f2");
 const DIM = new Color("#9aa69e");
-const FUTURE = new Color("#1f2522", 0.45);
 const GLASS = new Color("#ffffff", 0.12);
 const OFF = new Color("#ffffff", 0.22);
 const TODAY = new Color("#ffffff", 0.7);
@@ -100,33 +99,26 @@ async function load() {
 
 const lastDate = (data) => data.weeks.flat().pop().date;
 
-const yearsOf = (data) => Calendar.years(data.years || [], lastDate(data));
-
-// O ano escolhido nas setas. Fica em arquivo porque cada toque roda o script do zero.
-function readYear(data) {
-  const saved = readCache(choicePath);
-  const years = yearsOf(data);
-  return saved && years.slice(0, -1).includes(saved.year) ? saved.year : null;
-}
-
-const saveYear = (action) => fm.writeString(choicePath, JSON.stringify({ year: Number(action.id.replace("year:", "")) }));
+/*__PERIODS__*/
 
 // No toque da seta a resposta vem dos dados salvos, sem esperar a internet.
 async function start(action) {
   if (!action) return load();
-  saveYear(action);
   const data = readCache();
   if (!data || !data.years || !Keychain.contains(ACCESS)) return load();
-  const year = readYear(data);
-  return year && !readCache(yearPath(year)) ? load() : { data, problem: null, quick: true };
+  saveChoice(data, action.id);
+  const { year } = readPeriod(data);
+  return year < Number(lastDate(data).slice(0, 4)) && !readCache(yearPath(year)) ? load() : { data, problem: null, quick: true };
 }
 
 // O quadro a mostrar. Sem internet, um ano antigo sai dos dados salvos; sem eles, fica o atual.
 async function loadBoard({ data, token, quick }, family) {
   const today = lastDate(data);
-  const year = family === "small" ? null : readYear(data);
+  const current = Number(today.slice(0, 4));
+  const { year, half } = readPeriod(data);
+  const isPast = family !== "small" && year < current;
   let past = null;
-  if (year && !quick && token) {
+  if (isPast && !quick && token) {
     try {
       past = Stats.parse((await query(token, yearQuery(year))).json);
       fm.writeString(yearPath(year), JSON.stringify(past));
@@ -134,10 +126,13 @@ async function loadBoard({ data, token, quick }, family) {
       past = null;
     }
   }
-  if (year && !past) past = readCache(yearPath(year));
-  if (!past || past.login !== data.login) return Calendar.build(data.weeks.flat(), Number(today.slice(0, 4)), today);
+  if (isPast && !past) past = readCache(yearPath(year));
+  if (!past || past.login !== data.login) {
+    const now = periodsOf(data).pop();
+    return { ...Calendar.build(data.weeks.flat(), current, today), half: isPast ? now.half : half };
+  }
   const board = Calendar.build(past.weeks.flat(), year, today);
-  return { ...board, longest: Stats.streaks(board.weeks.flat()).longest };
+  return { ...board, half, longest: Stats.streaks(board.weeks.flat()).longest };
 }
 
 /*__LOGIN__*/
@@ -148,19 +143,18 @@ function localDate(date) {
   return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
 }
 
-function gridImage(weeks, whole) {
-  const scale = Device.screenScale();
-  // O ano inteiro arredonda para baixo, para não passar da largura.
-  const fit = Math.floor(((WIDE - 2 * EDGE + 1) / weeks.length) * scale) / scale;
-  const { cell, gap, step } = whole ? Pixels.snap(fit - 1, 1, scale) : Pixels.snap(CELL, GAP, scale);
+// O quadro tem a mesma medida em qualquer período. O widget pequeno fica sem os meses.
+function gridImage(weeks, withMonths) {
+  const { cell, gap, step } = Pixels.snap(CELL, GAP, Device.screenScale());
   const round = cell / 4;
-  const above = whole ? MONTHS_HEIGHT : 0;
+  const columns = withMonths ? Math.max(HALF_WEEKS, weeks.length) : weeks.length;
+  const above = withMonths ? MONTHS_HEIGHT : 0;
   const today = localDate(new Date());
   const ctx = new DrawContext();
-  ctx.size = new Size(weeks.length * step - gap + 2 * EDGE, above + 7 * step - gap + 2 * EDGE);
+  ctx.size = new Size(columns * step - gap + 2 * EDGE, above + 7 * step - gap + 2 * EDGE);
   ctx.opaque = false;
   ctx.respectScreenScale = true;
-  if (whole) {
+  if (withMonths) {
     ctx.setFont(Font.systemFont(9));
     ctx.setTextColor(DIM);
     for (const m of Stats.months(weeks)) ctx.drawText(m.label, new Point(EDGE + m.week * step, 0));
@@ -171,7 +165,7 @@ function gridImage(weeks, whole) {
     const p = new Path();
     p.addRoundedRect(new Rect(left, top, cell, cell), round, round);
     ctx.addPath(p);
-    ctx.setFillColor(d.future ? FUTURE : new Color(GREENS[d.level]));
+    ctx.setFillColor(new Color(GREENS[d.level]));
     ctx.fillPath();
     // Com dados salvos de outro dia, hoje ainda está entre os dias que não chegaram.
     if (d.date !== today || d.future) return;
@@ -203,24 +197,24 @@ function badge(stack, icon, height, text, font) {
 }
 
 // Um lado do seletor. Nas pontas da lista a seta fica apagada e não responde.
-function arrow(stack, text, name, year) {
+function arrow(stack, text, name, period) {
   const side = stack.addStack();
   side.size = new Size(30, 20);
   side.centerAlignContent();
-  label(side, text, Font.semiboldSystemFont(15), year ? TEXT : OFF);
-  if (year) side.setAction(name, { id: `year:${year}` });
+  label(side, text, Font.semiboldSystemFont(15), period ? TEXT : OFF);
+  if (period) side.setAction(name, { id: keyOf(period) });
 }
 
-// Setas para trocar de ano sem sair da Tela de Início.
-function yearSwitch(stack, years, year) {
-  const at = years.indexOf(year);
+// Setas para trocar de período sem sair da Tela de Início.
+function periodSwitch(stack, periods, shown) {
+  const at = periods.findIndex((p) => keyOf(p) === keyOf(shown));
   const box = stack.addStack();
   box.centerAlignContent();
   box.backgroundColor = GLASS;
   box.cornerRadius = 10;
-  arrow(box, "‹", "Ano anterior", years[at - 1]);
-  label(box, String(year), Font.semiboldSystemFont(12), TEXT);
-  arrow(box, "›", "Ano seguinte", years[at + 1]);
+  arrow(box, "‹", "Seis meses antes", periods[at - 1]);
+  label(box, `${shown.half === 1 ? "jan–jun" : "jul–dez"} ${shown.year}`, Font.semiboldSystemFont(11), TEXT);
+  arrow(box, "›", "Seis meses depois", periods[at + 1]);
 }
 
 function buildWidget({ data, problem, board }, family) {
@@ -252,23 +246,21 @@ function buildWidget({ data, problem, board }, family) {
   label(top, data.name, Font.semiboldSystemFont(13), TEXT);
   if (!small) {
     top.addSpacer();
-    // O Scriptable antigo não tem botão: fica só o ano atual.
-    const years = yearsOf(data);
-    const canSwitch = typeof top.setAction === "function" && years.length > 1;
-    label(top, canSwitch ? `${nf(board.total)} ${board.total === 1 ? "contribuição" : "contribuições"}` : `${nf(board.total)} em ${board.year}`, Font.systemFont(11), DIM);
+    // O Scriptable antigo não tem botão: fica só a metade atual.
+    const periods = periodsOf(data);
+    const canSwitch = typeof top.setAction === "function" && periods.length > 1;
+    label(top, canSwitch ? `${nf(board.total)} no ano` : `${nf(board.total)} em ${board.year}`, Font.systemFont(11), DIM);
     if (canSwitch) {
       top.addSpacer(8);
-      yearSwitch(top, years, board.year);
+      periodSwitch(top, periods, board);
     }
   }
   // Só um ano antigo traz o próprio recorde.
   const past = board.longest !== undefined;
-  if (past) w.addSpacer();
-  else w.addSpacer(5 - EDGE);
-  const img = w.addImage(gridImage(past ? board.weeks : Calendar.recent(board.weeks, small ? 10 : 23), past));
+  w.addSpacer(5 - EDGE);
+  const img = w.addImage(gridImage(small ? Calendar.recent(board.weeks, 10) : Calendar.half(board.weeks, board.half), !small));
   img.centerAlignImage();
-  if (past) w.addSpacer();
-  else w.addSpacer(5 - EDGE);
+  w.addSpacer(5 - EDGE);
 
   const bottom = w.addStack();
   bottom.centerAlignContent();

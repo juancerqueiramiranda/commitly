@@ -1,7 +1,7 @@
 import Stats, { type Contributions, type Day } from "@stats";
 import type { YearBoard } from "@calendar";
 
-const numbers = new Intl.NumberFormat("pt-BR");
+export const numbers = new Intl.NumberFormat("pt-BR");
 export const plural = (n: number, one: string, many: string) => `${numbers.format(n)} ${n === 1 ? one : many}`;
 export const days = (n: number) => plural(n, "dia", "dias");
 

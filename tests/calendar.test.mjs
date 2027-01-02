@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
-const { build, years, recent } = require("../core/calendar.js");
+const { build, years, recent, half } = require("../core/calendar.js");
 const { months } = require("../core/stats.js");
 
 const day = (date, count) => ({ date, weekday: new Date(date + "T00:00:00Z").getUTCDay(), count, level: Math.min(count, 4) });
@@ -37,4 +37,12 @@ test("recorte do widget: começo do ano, meio e fim", () => {
   const edges = (today) => { const w = recent(build([], 2027, today).weeks, 23); return [w.length, w[0][0].date, w.at(-1)[0].date]; };
   assert.deepEqual(edges("2027-01-01"), [23, "2027-01-01", "2027-05-30"]);
   assert.deepEqual(edges("2027-12-31"), [23, "2027-07-25", "2027-12-26"]);
+});
+test("as duas metades somam o ano e cabem no widget", () => {
+  for (let year = 2008; year < 2040; year++) {
+    const { weeks } = build([], year, "2040-01-01"), [first, second] = [half(weeks, 1), half(weeks, 2)];
+    assert.equal(first.flat().length + second.flat().length, weeks.flat().length);
+    assert.equal(first.flat().at(-1).date, `${year}-06-30`); assert.equal(second[0][0].date, `${year}-07-01`);
+    for (const part of [first, second]) assert.ok(part.length <= 28);
+  }
 });

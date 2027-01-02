@@ -34,6 +34,7 @@ declare module "@calendar" {
   const Calendar: {
     build(days: Day[], year: number, today: string): YearBoard;
     recent(weeks: Day[][], columns: number): Day[][];
+    half(weeks: Day[][], which: 1 | 2): Day[][];
   };
   export default Calendar;
 }

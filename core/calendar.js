@@ -31,6 +31,10 @@ const Calendar = (() => {
     return weeks.slice(Math.max(0, arrived - columns)).slice(0, columns);
   }
 
-  return { build, years, recent };
+  // Metade do ano: 1 vai de janeiro a junho, 2 de julho a dezembro.
+  const half = (weeks, which) =>
+    weeks.map((week) => week.filter((day) => (Number(day.date.slice(5, 7)) > 6 ? 2 : 1) === which)).filter((week) => week.length);
+
+  return { build, years, recent, half };
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = Calendar;
