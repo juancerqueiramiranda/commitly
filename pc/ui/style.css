@@ -67,7 +67,10 @@ i.l3 { background: var(--l3) !important; } i.l4 { background: var(--l4) !importa
 [data-colors="fade"] .mini i:nth-child(4) { background: var(--l4) !important; }
 /* Dias que ainda não chegaram. */
 .grid .future { opacity: .45; }
-.grid i:not(.future):hover { outline: 1px solid var(--text); }
+.grid i:not(.future) { cursor: pointer; }
+/* Hoje: o mesmo fio fino do widget do iPhone, com uma folga em volta do quadradinho. */
+.grid .today { outline: .6px solid #ffffffb3; outline-offset: .7px; }
+.grid i:not(.future):hover { outline: 1px solid var(--text); outline-offset: 0; }
 
 .facts { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; white-space: nowrap; }
 .legend { display: flex; align-items: center; gap: 3px; font-size: 11px; color: var(--dim); }

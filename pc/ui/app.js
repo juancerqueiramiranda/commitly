@@ -4,6 +4,13 @@ const REFRESH_MS = 15 * 60 * 1000;
 
 let data = null;
 
+/** Data de hoje neste computador, como AAAA-MM-DD. */
+function localDate() {
+  const now = new Date();
+  const two = (n) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+}
+
 function cell(day) {
   const i = document.createElement("i");
   i.className = "l" + day.level;
@@ -23,6 +30,7 @@ function render() {
 /** O ano à vista. A sequência e a aba fechada seguem sempre os dias mais recentes. */
 function renderBoard() {
   const board = Years.shown();
+  const today = localDate();
   $("total").textContent = plural(board.total, "contribuição", "contribuições");
   Streak.past(board.longest === undefined ? null : board);
   Years.draw();
@@ -40,6 +48,8 @@ function renderBoard() {
       return i;
     }
     const when = new Date(d.date + "T12:00:00").toLocaleDateString("pt-BR", { day: "numeric", month: "long" });
+    i.dataset.date = d.date;
+    if (d.date === today) i.classList.add("today");
     i.title = `${plural(d.count, "contribuição", "contribuições")} em ${when}`;
     return i;
   }));
@@ -110,6 +120,12 @@ $("avatar").addEventListener("load", () => { $("avatar").hidden = false; });
 $("avatar").addEventListener("error", () => { $("avatar").hidden = true; });
 for (const b of document.querySelectorAll(".hide-tab")) b.addEventListener("click", () => invoke("hide_tab"));
 $("profile").addEventListener("click", () => data && invoke("open_profile", { login: data.login }));
+
+// O quadro é refeito a cada atualização; por isso o clique fica na grade, e não em cada dia.
+$("grid").addEventListener("click", (e) => {
+  const { date } = e.target.dataset;
+  if (date) invoke("open_day", { login: data.login, date });
+});
 
 listen("open", (e) => {
   document.body.classList.toggle("open", e.payload);

@@ -4,6 +4,7 @@ mod geometry;
 mod github;
 mod hover;
 mod island;
+mod links;
 mod login;
 mod ranking;
 
@@ -51,8 +52,15 @@ fn set_layout(tab: (f64, f64), panel: (f64, f64), ui: State<Ui>) {
 
 #[tauri::command]
 fn open_profile(login: String) {
-    if login.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_') {
-        let _ = opener::open(format!("https://github.com/{login}"));
+    if let Some(url) = links::profile(&login) {
+        let _ = opener::open(url);
+    }
+}
+
+#[tauri::command]
+fn open_day(login: String, date: String) {
+    if let Some(url) = links::day(&login, &date) {
+        let _ = opener::open(url);
     }
 }
 
@@ -212,7 +220,7 @@ fn main() {
             github::fetch_contributions, github::fetch_year, github::connect,
             login::login_available, login::start_login, login::open_login_page, login::finish_login, login::cancel_login,
             ranking::fetch_ranking, ranking::join_ranking, ranking::leave_ranking,
-            set_pinned, set_layout, hide_tab, open_profile, open_token_page
+            set_pinned, set_layout, hide_tab, open_profile, open_day, open_token_page
         ])
         .setup(|app| {
             let handle = app.handle().clone();

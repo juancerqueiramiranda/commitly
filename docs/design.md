@@ -3,7 +3,7 @@
 **Por quê:** ver num relance o ritmo de contribuições, com o visual de aba no topo da tela (referência: foto enviada).
 
 **Objetivos**
-- Windows: aba no topo central que se abre com o mouse. Quadro do ano, total, sequência atual, recorde. Inicia com o Windows.
+- Windows: aba no topo central que se abre com o mouse. Quadro do ano, total, sequência atual, recorde. Clicar em um dia abre a atividade dele no GitHub. Inicia com o Windows.
 - iPhone: widget médio no Scriptable, até 5 meses do ano atual, ou um ano antigo inteiro, mesmo visual. Tocar abre o perfil.
 - Dados direto da API GraphQL do GitHub; chave só de leitura guardada em cada aparelho (Gerenciador de Credenciais / Keychain).
 
