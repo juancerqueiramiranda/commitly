@@ -75,7 +75,10 @@ $fill = @'
     return { date: at.toISOString().slice(0, 10), weekday: d, contributionCount: count, contributionLevel: ["NONE","FIRST_QUARTILE","SECOND_QUARTILE","THIRD_QUARTILE","FOURTH_QUARTILE"][Math.min(4, Math.ceil(count / 2))] };
   }) });
   accept({ data: { viewer: { login: "teste", name: "Teste", avatarUrl: "", contributionsCollection: { contributionYears: [2026, 2025], contributionCalendar: { totalContributions: 1400, weeks } } } } });
-  showBoard(); await invoke("set_pinned", { pinned: false }); return "ok";
+  showBoard();
+  // Area de mouse vazia: o mouse parado no topo da tela nao segura o painel aberto.
+  await invoke("set_layout", { tab: [0, 0], panel: [0, 0] });
+  await invoke("set_pinned", { pinned: false }); return "ok";
 })()
 '@
 $frames = '(async () => { let n = 0, worst = 0, last = performance.now(); const t0 = last; await new Promise((end) => { const f = (t) => { n++; worst = Math.max(worst, t - last); last = t; t - t0 < 4000 ? requestAnimationFrame(f) : end(); }; requestAnimationFrame(f); }); return Math.round(n / 4) + " fps, pior " + Math.round(worst) + " ms"; })()'
